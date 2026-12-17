@@ -1,0 +1,40 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "tinas-wardrobe",
+  "main": "src/worker/index.ts",
+  "compatibility_date": "2026-12-10",
+  "assets": {
+    "directory": "./dist",
+    "binding": "ASSETS",
+    "run_worker_first": true
+  },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "tinas-wardrobe-db",
+      "database_id": "0d5d39ea-06db-4460-bcbf-6bd26bc9861c",
+      "migrations_dir": "migrations"
+    }
+  ],
+  "r2_buckets": [
+    {
+      "binding": "BUCKET",
+      "bucket_name": "app"
+    }
+  ],
+  "vars": {
+    "MEDIA_PREFIX": "wardrobe/media/",
+    // Turnstile 站点密钥（公开信息）。本地不配置该变量时自动跳过人机验证。
+    "TURNSTILE_SITE_KEY": "0x4AAAAAAG0g2hoKLjt7j-_C"
+  },
+  "routes": [
+    {
+      "pattern": "app.ljhsu.xin/wardrobe/*",
+      "zone_name": "ljhsu.xin"
+    }
+  ],
+  "workers_dev": true,
+  "observability": {
+    "enabled": true
+  }
+}
