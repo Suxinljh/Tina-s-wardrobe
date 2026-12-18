@@ -163,7 +163,7 @@ export function SettingsModal({ settings, onClose, onSaved, toast }: Props) {
                 {avatarUrl ? (
                   <img src={avatarUrl} alt="Tina 头像" className="h-full w-full object-cover" />
                 ) : (
-                  <div className="grid h-full w-full place-items-center font-serif text-2xl text-pink-500">T</div>
+                  <div className="grid h-full w-full place-items-center font-sans text-2xl text-pink-500">T</div>
                 )}
               </div>
               <div className="flex flex-col gap-2">

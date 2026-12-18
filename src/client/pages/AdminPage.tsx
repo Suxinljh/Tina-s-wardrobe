@@ -326,7 +326,7 @@ export default function AdminPage() {
   return (
     <div className="min-h-screen bg-pink-50">
       <header className="mx-auto flex w-full max-w-[1500px] flex-wrap items-center gap-3 px-4 pb-4 pt-6 md:px-8">
-        <h1 className="font-serif text-2xl tracking-wide text-zinc-900">
+        <h1 className="font-sans text-2xl tracking-wide text-zinc-900">
           Tina's <span className="text-pink-400">衣橱</span>
         </h1>
         <span className="rounded-full bg-white px-3 py-1 text-xs text-zinc-500">管理台</span>

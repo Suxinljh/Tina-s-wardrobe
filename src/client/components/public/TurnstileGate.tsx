@@ -86,7 +86,7 @@ export function TurnstileGate({ siteKey, onVerified }: { siteKey: string; onVeri
   return (
     <div className="flex min-h-screen items-center justify-center bg-pink-50 px-4">
       <div className="w-full max-w-sm rounded-3xl bg-white p-8 text-center">
-        <h1 className="font-serif text-2xl tracking-wide text-zinc-900">
+        <h1 className="font-sans text-2xl tracking-wide text-zinc-900">
           Tina's <span className="text-pink-400">衣橱</span>
         </h1>
         <p className="mt-2 text-sm text-zinc-400">先确认一下你不是机器人</p>

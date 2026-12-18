@@ -46,7 +46,7 @@ export default function AdminLoginPage() {
   return (
     <div className="flex min-h-screen items-center justify-center bg-pink-50 px-4">
       <form onSubmit={onSubmit} className="w-full max-w-sm rounded-3xl bg-white p-8">
-        <h1 className="text-center font-serif text-2xl tracking-wide text-zinc-900">
+        <h1 className="text-center font-sans text-2xl tracking-wide text-zinc-900">
           Tina's <span className="text-pink-400">衣橱</span>
         </h1>
         <p className="mt-1.5 text-center text-xs uppercase tracking-[0.25em] text-zinc-400">管理台登录</p>

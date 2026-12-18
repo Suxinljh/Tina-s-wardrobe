@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
+import { Link } from 'react-router-dom'
 import { ChevronDown, X } from 'lucide-react'
 import clsx from 'clsx'
 import { ApiError, apiGet, mediaUrl } from '../lib/api'
@@ -223,12 +224,20 @@ export default function HomePage() {
       <div className="mx-auto max-w-[1600px] px-4 pb-24 pt-8 md:px-8 md:pt-12">
         <header className="flex items-end justify-between gap-4">
           <div>
-            <h1 className="font-serif text-3xl tracking-wide text-zinc-900 md:text-[40px]">
+            <h1 className="font-sans text-3xl tracking-wide text-zinc-900 md:text-[40px]">
               Tina's <span className="text-pink-400">衣橱</span>
             </h1>
             <p className="mt-1 text-[11px] uppercase tracking-[0.28em] text-zinc-400 md:text-xs">a little wardrobe</p>
           </div>
-          {site && <p className="pb-1 text-sm text-zinc-400">共 {site.garments.length} 件</p>}
+          <div className="flex flex-col items-end gap-1.5 pb-1 sm:flex-row sm:items-center sm:gap-4">
+            {site && <p className="text-sm text-zinc-400">共 {site.garments.length} 件</p>}
+            <Link
+              to="/360"
+              className="rounded-full bg-white px-3.5 py-1.5 text-sm text-pink-500 shadow-sm transition hover:bg-pink-100"
+            >
+              360° 看 Tina
+            </Link>
+          </div>
         </header>
 
         {loadError && (

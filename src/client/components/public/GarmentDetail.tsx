@@ -16,7 +16,7 @@ function TinaCard({ tina }: { tina: TinaProfile }) {
       {tina.avatarUrl ? (
         <img src={tina.avatarUrl} alt="Tina" className="h-16 w-16 shrink-0 rounded-full bg-pink-100 object-cover" />
       ) : (
-        <div className="grid h-16 w-16 shrink-0 place-items-center rounded-full bg-pink-200 font-serif text-2xl text-pink-600">
+        <div className="grid h-16 w-16 shrink-0 place-items-center rounded-full bg-pink-200 font-sans text-2xl text-pink-600">
           T
         </div>
       )}
@@ -62,7 +62,7 @@ export function GarmentDetail({
 
       <div className="mt-5 px-1 pb-2">
         <div className="flex items-start justify-between gap-3">
-          <h2 className="break-words font-serif text-2xl leading-tight text-zinc-900">{garment.name}</h2>
+          <h2 className="break-words font-sans text-2xl leading-tight text-zinc-900">{garment.name}</h2>
           <span
             className={
               'mt-0.5 shrink-0 rounded-full px-3 py-1 text-xs ' +
