@@ -146,7 +146,7 @@ export function GarmentEditModal({ garment, presets, onClose, onSaved, onDeleted
               <input
                 value={name}
                 onChange={(e) => setName(e.target.value)}
-                maxLength={60}
+                maxLength={16}
                 placeholder="衣服名称"
                 className={inputCls + ' mt-2'}
               />
@@ -157,6 +157,7 @@ export function GarmentEditModal({ garment, presets, onClose, onSaved, onDeleted
               <textarea
                 value={description}
                 onChange={(e) => setDescription(e.target.value)}
+                maxLength={64}
                 rows={3}
                 placeholder="面料、版型、搭配灵感…"
                 className={inputCls + ' mt-2 resize-y'}
@@ -197,11 +198,11 @@ export function GarmentEditModal({ garment, presets, onClose, onSaved, onDeleted
                 </div>
               </div>
               <div>
-                <label className="text-sm font-medium text-zinc-700">价格（元）</label>
+                <label className="text-sm font-medium text-zinc-700">价格（¥）</label>
                 <input
                   value={price}
-                  onChange={(e) => setPrice(e.target.value)}
-                  inputMode="decimal"
+                  onChange={(e) => setPrice(e.target.value.replace(/[^\d]/g, '').slice(0, 8))}
+                  inputMode="numeric"
                   placeholder="选填"
                   className={inputCls + ' mt-2'}
                 />
@@ -215,6 +216,7 @@ export function GarmentEditModal({ garment, presets, onClose, onSaved, onDeleted
               <textarea
                 value={note}
                 onChange={(e) => setNote(e.target.value)}
+                maxLength={64}
                 rows={2}
                 placeholder="入手渠道、尺码感受、瑕疵说明…"
                 className={inputCls + ' mt-2 resize-y'}

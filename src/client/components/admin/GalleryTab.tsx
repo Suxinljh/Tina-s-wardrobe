@@ -121,20 +121,23 @@ function DraftInfoEditor({
           <input
             value={draft.name}
             onChange={(e) => onUpdate({ name: e.target.value })}
-            maxLength={60}
+            maxLength={16}
             placeholder="衣服名称"
             className={fieldCls + ' mt-1.5'}
           />
         </label>
         <label className="block">
-          <span className="text-xs text-zinc-500">价格（元）</span>
-          <input
-            value={draft.price}
-            onChange={(e) => onUpdate({ price: e.target.value })}
-            inputMode="decimal"
-            placeholder="选填"
-            className={fieldCls + ' mt-1.5'}
-          />
+          <span className="text-xs text-zinc-500">价格（人民币）</span>
+          <div className="relative mt-1.5">
+            <span className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-sm text-zinc-400">¥</span>
+            <input
+              value={draft.price}
+              onChange={(e) => onUpdate({ price: e.target.value.replace(/[^\d]/g, '').slice(0, 8) })}
+              inputMode="numeric"
+              placeholder="选填"
+              className={fieldCls + ' pl-7'}
+            />
+          </div>
         </label>
         <label className="block">
           <span className="text-xs text-zinc-500">
@@ -143,6 +146,7 @@ function DraftInfoEditor({
           <textarea
             value={draft.note}
             onChange={(e) => onUpdate({ note: e.target.value })}
+            maxLength={64}
             rows={2}
             placeholder="入手渠道、尺码感受…"
             className={fieldCls + ' mt-1.5 resize-y'}
@@ -153,6 +157,7 @@ function DraftInfoEditor({
           <textarea
             value={draft.description}
             onChange={(e) => onUpdate({ description: e.target.value })}
+            maxLength={64}
             rows={2}
             placeholder="面料、版型、搭配灵感…"
             className={fieldCls + ' mt-1.5 resize-y'}
@@ -161,7 +166,7 @@ function DraftInfoEditor({
       </div>
 
       {/* 第二行：分类、季节、尺码 */}
-      <div className="mt-3 grid gap-3 md:grid-cols-3">
+      <div className="mt-3 flex flex-wrap items-start gap-x-8 gap-y-3">
         <div>
           <p className="text-xs text-zinc-500">分类</p>
           <div className="mt-1.5 flex flex-wrap gap-2">

@@ -379,9 +379,9 @@ admin.post('/garments', async (c) => {
 
   const name =
     typeof body?.name === 'string' && body.name.trim()
-      ? body.name.trim().slice(0, 60)
+      ? body.name.trim().slice(0, 16)
       : `衣服${String(nextId).padStart(4, '0')}`
-  const description = typeof body?.description === 'string' ? body.description.trim().slice(0, 4000) || null : null
+  const description = typeof body?.description === 'string' ? body.description.trim().slice(0, 64) || null : null
   const categories = cleanStringArray(body?.categories) ?? []
   const seasons = cleanStringArray(body?.seasons) ?? []
   const size = typeof body?.size === 'string' && body.size.trim() ? body.size.trim().slice(0, 30) : null
@@ -391,7 +391,7 @@ admin.post('/garments', async (c) => {
     if (!Number.isInteger(p) || p < 0 || p > 100_000_000) return c.json({ error: '价格格式错误' }, 400)
     price = p
   }
-  const note = typeof body?.note === 'string' ? body.note.trim().slice(0, 2000) || null : null
+  const note = typeof body?.note === 'string' ? body.note.trim().slice(0, 64) || null : null
   const now = new Date().toISOString()
 
   const statements = [
@@ -433,12 +433,12 @@ admin.patch('/garments/:id', async (c) => {
   }
 
   if ('name' in body) {
-    const n = typeof body.name === 'string' ? body.name.trim().slice(0, 60) : ''
+    const n = typeof body.name === 'string' ? body.name.trim().slice(0, 16) : ''
     if (!n) return c.json({ error: '名称不能为空' }, 400)
     push('name', n)
   }
   if ('description' in body) {
-    const d = typeof body.description === 'string' ? body.description.trim().slice(0, 4000) : ''
+    const d = typeof body.description === 'string' ? body.description.trim().slice(0, 64) : ''
     push('description', d || null)
   }
   if ('categories' in body) {
@@ -465,7 +465,7 @@ admin.patch('/garments/:id', async (c) => {
     }
   }
   if ('note' in body) {
-    const s = typeof body.note === 'string' ? body.note.trim().slice(0, 2000) : ''
+    const s = typeof body.note === 'string' ? body.note.trim().slice(0, 64) : ''
     push('note', s || null)
   }
   if ('status' in body) {
