@@ -4,6 +4,7 @@ import clsx from 'clsx'
 import type { ImageRef } from '../../../shared/types'
 import { SOLD_OUT_WATERMARK_URL } from '../../../shared/types'
 import { mediaUrl } from '../../lib/api'
+import { LoadingImage } from '../ui/LoadingImage'
 
 const INTERVAL_MS = 4000
 const COOLDOWN_MS = 3500
@@ -104,12 +105,14 @@ export function Carousel({
           style={{ transform: `translateX(-${index * 100}%)` }}
         >
           {images.map((img, i) => (
-            <img
+            <LoadingImage
               key={img.id}
+              wrapperClassName="relative h-full w-full shrink-0"
               src={mediaUrl(img.id)}
               alt={`${alt} 第 ${i + 1} 张`}
-              draggable={false}
-              className="pointer-events-none h-full w-full shrink-0 object-cover"
+              loading={i === 0 ? 'eager' : 'lazy'}
+              spinnerClassName="h-6 w-6"
+              className="h-full w-full object-cover"
             />
           ))}
         </div>
@@ -174,7 +177,14 @@ export function Carousel({
                 i === index ? 'ring-2 ring-pink-400 ring-offset-2 ring-offset-white' : 'opacity-55 hover:opacity-100',
               )}
             >
-              <img src={mediaUrl(img.id, true)} alt="" draggable={false} loading="lazy" className="h-full w-full object-cover" />
+              <LoadingImage
+                src={mediaUrl(img.id, true)}
+                alt=""
+                loading="lazy"
+                wrapperClassName="h-full w-full"
+                spinnerClassName="h-4 w-4"
+                className="h-full w-full object-cover"
+              />
             </button>
           ))}
         </div>

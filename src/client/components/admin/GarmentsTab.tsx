@@ -6,6 +6,7 @@ import { STATUS_OPTIONS } from '../../../shared/types'
 import { formatPrice } from '../../lib/format'
 import { mediaUrl } from '../../lib/api'
 import { GarmentEditModal } from './GarmentEditModal'
+import { LoadingImage } from '../ui/LoadingImage'
 import type { ToastType } from '../ui/Toast'
 
 interface Props {
@@ -56,7 +57,7 @@ export function GarmentsTab({ garments, presets, onStatusChange, onGarmentUpdate
             {/* 预览小轮播（悬停出现左右箭头，仅预览不改封面） */}
             <div className="group relative h-20 w-20 shrink-0 overflow-hidden rounded-2xl bg-pink-100 md:h-[76px] md:w-[76px]">
               {img ? (
-                <img src={mediaUrl(img.id, true)} alt={g.name} className="h-full w-full object-cover" draggable={false} />
+                <LoadingImage src={mediaUrl(img.id, true)} alt={g.name} spinnerClassName="h-5 w-5" className="h-full w-full object-cover" />
               ) : (
                 <div className="grid h-full w-full place-items-center text-pink-300">
                   <ImageOff className="h-6 w-6" />

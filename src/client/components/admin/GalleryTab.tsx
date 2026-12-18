@@ -4,6 +4,7 @@ import clsx from 'clsx'
 import type { Asset, Garment, Presets } from '../../../shared/types'
 import { formatShotAt } from '../../lib/format'
 import { mediaUrl } from '../../lib/api'
+import { LoadingImage } from '../ui/LoadingImage'
 import type { ToastType } from '../ui/Toast'
 
 export interface DraftInfo {
@@ -574,12 +575,13 @@ export function GalleryTab(props: GalleryTabProps) {
                         isSelected && 'ring-4 ring-pink-400 ring-offset-2 ring-offset-white',
                       )}
                     >
-                      <img
+                      <LoadingImage
                         src={mediaUrl(asset.id, true)}
                         alt={asset.shotAt ? formatShotAt(asset.shotAt) : '图集照片'}
-                        draggable={false}
                         loading="lazy"
-                        className={clsx('pointer-events-none h-full w-full object-cover', isUsed && 'opacity-60')}
+                        spinnerClassName="h-5 w-5"
+                        className="h-full w-full object-cover"
+                        loadedClassName={isUsed ? 'opacity-60' : undefined}
                       />
                       {isUsed && (
                         <div className="pointer-events-none absolute inset-0 flex items-center justify-center bg-white/40">
@@ -673,11 +675,11 @@ export function GalleryTab(props: GalleryTabProps) {
                       drag?.kind === 'editImage' && drag.fromIndex === idx && 'opacity-40',
                     )}
                   >
-                    <img
+                    <LoadingImage
                       src={mediaUrl(assetId, true)}
                       alt=""
-                      draggable={false}
-                      className="pointer-events-none h-full w-full object-cover"
+                      spinnerClassName="h-4 w-4"
+                      className="h-full w-full object-cover"
                     />
                     {idx === 0 && (
                       <span className="pointer-events-none absolute left-1 top-1 rounded-full bg-pink-400 px-2 py-0.5 text-[10px] font-medium text-white">
@@ -752,12 +754,13 @@ export function GalleryTab(props: GalleryTabProps) {
                       {[0, 1, 2].map((i) => {
                         const img = g.images[i]
                         return img ? (
-                          <img
+                          <LoadingImage
                             key={img.id}
                             src={mediaUrl(img.id, true)}
                             alt=""
-                            draggable={false}
-                            className="h-14 w-14 rounded-xl bg-pink-100 object-cover"
+                            wrapperClassName="relative h-14 w-14 shrink-0 overflow-hidden rounded-xl bg-pink-100"
+                            spinnerClassName="h-4 w-4"
+                            className="h-full w-full object-cover"
                           />
                         ) : (
                           <div key={i} className="h-14 w-14 rounded-xl bg-pink-100/70" />
@@ -780,12 +783,13 @@ export function GalleryTab(props: GalleryTabProps) {
                     {[0, 1, 2].map((i) => {
                       const assetId = editing.images[i]
                       return assetId ? (
-                        <img
+                        <LoadingImage
                           key={assetId}
                           src={mediaUrl(assetId, true)}
                           alt=""
-                          draggable={false}
-                          className="h-14 w-14 rounded-xl bg-pink-100 object-cover"
+                          wrapperClassName="relative h-14 w-14 shrink-0 overflow-hidden rounded-xl bg-pink-100"
+                          spinnerClassName="h-4 w-4"
+                          className="h-full w-full object-cover"
                         />
                       ) : (
                         <div key={i} className="h-14 w-14 rounded-xl bg-pink-100/70" />

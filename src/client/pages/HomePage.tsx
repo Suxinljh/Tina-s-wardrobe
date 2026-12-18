@@ -11,6 +11,7 @@ import { XiaohongshuIcon } from '../components/public/XiaohongshuIcon'
 import { FilterMenu } from '../components/public/FilterMenu'
 import { GarmentDetail } from '../components/public/GarmentDetail'
 import { TurnstileGate } from '../components/public/TurnstileGate'
+import { LoadingImage } from '../components/ui/LoadingImage'
 import { ToastView, useToast } from '../components/ui/Toast'
 
 const TINA_360_BASE_URL = '/media/tina/360-v1'
@@ -74,17 +75,6 @@ function GarmentCard({
   const cover = garment.images[0]
   const off = garment.status !== 'on_sale'
   const soldOut = isSoldOut(garment.status)
-  const [loaded, setLoaded] = useState(false)
-  const imgRef = useRef<HTMLImageElement>(null)
-
-  useEffect(() => {
-    setLoaded(false)
-  }, [cover?.id])
-
-  useEffect(() => {
-    const img = imgRef.current
-    if (img?.complete && img.naturalWidth > 0) setLoaded(true)
-  }, [cover?.id])
 
   return (
     <button
@@ -99,17 +89,13 @@ function GarmentCard({
       style={{ aspectRatio: cover ? `${cover.width} / ${cover.height}` : '3 / 4' }}
     >
       {cover ? (
-        <img
-          ref={imgRef}
+        <LoadingImage
           src={mediaUrl(cover.id, true)}
           alt={garment.name}
           loading="lazy"
-          draggable={false}
-          onLoad={() => setLoaded(true)}
-          className={clsx(
-            'h-full w-full object-cover transition duration-300',
-            !loaded ? 'opacity-0' : off ? 'opacity-55 grayscale' : 'opacity-100 group-hover:scale-[1.02]',
-          )}
+          spinnerClassName="h-6 w-6"
+          className="h-full w-full object-cover"
+          loadedClassName={off ? 'opacity-55 grayscale' : 'opacity-100 group-hover:scale-[1.02]'}
         />
       ) : (
         <div className="flex h-full w-full items-center justify-center text-sm text-pink-300">暂无图片</div>
