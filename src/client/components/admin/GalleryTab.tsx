@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Check, Loader2, Plus, Trash2, Upload } from 'lucide-react'
 import clsx from 'clsx'
 import type { Asset, Garment } from '../../../shared/types'
@@ -88,8 +88,20 @@ export function GalleryTab(props: GalleryTabProps) {
     })
   }, [])
 
-  // 当前编辑衣服中已有的图片
-  const addedSet = new Set(editing?.images ?? [])
+  // 当前编辑衣服中已有的图片（控制拖拽/选择）
+  const draftSet = useMemo(() => new Set(editing?.images ?? []), [editing?.images])
+  // 所有已保存衣服中用到的图片（用于「已添加」标记）
+  const usedBy = useMemo(() => {
+    const map = new Map<string, string[]>()
+    for (const g of garments) {
+      for (const img of g.images) {
+        const list = map.get(img.id)
+        if (list) list.push(g.name)
+        else map.set(img.id, [g.name])
+      }
+    }
+    return map
+  }, [garments])
 
   // 切换编辑对象时，清掉指向不存在照片的选中
   useEffect(() => {
@@ -245,7 +257,7 @@ export function GalleryTab(props: GalleryTabProps) {
     const target = e.target as HTMLElement
     if (target.closest('button')) return
     if (e.shiftKey) return // 交给图集容器开启框选
-    const isAdded = addedSet.has(assetId)
+    const isAdded = draftSet.has(assetId)
     if (e.pointerType !== 'mouse') {
       // 触摸：点按多选
       if (!isAdded) {
@@ -388,16 +400,23 @@ export function GalleryTab(props: GalleryTabProps) {
               <div className="grid grid-cols-3 gap-3 sm:grid-cols-4 md:grid-cols-5 xl:grid-cols-6 2xl:grid-cols-8">
                 {assets.map((asset) => {
                   const isSelected = selected.includes(asset.id)
-                  const isAdded = addedSet.has(asset.id)
+                  const inDraft = draftSet.has(asset.id)
+                  const owners = usedBy.get(asset.id) ?? []
+                  const ownerLabels = [...owners]
+                  if (inDraft && editing && !ownerLabels.includes(editing.name)) {
+                    ownerLabels.push(editing.isNew ? '新建衣服' : editing.name)
+                  }
+                  const isUsed = ownerLabels.length > 0
                   return (
                     <div
                       key={asset.id}
                       data-asset-tile
                       data-asset-id={asset.id}
+                      title={isUsed ? `已添加至：${ownerLabels.join('、')}` : undefined}
                       onPointerDown={(e) => onTilePointerDown(e, asset.id)}
                       className={clsx(
                         'group relative aspect-square overflow-hidden rounded-2xl bg-pink-100',
-                        !isAdded && 'cursor-pointer',
+                        !inDraft && 'cursor-pointer',
                         isSelected && 'ring-4 ring-pink-400 ring-offset-2 ring-offset-white',
                       )}
                     >
@@ -406,9 +425,9 @@ export function GalleryTab(props: GalleryTabProps) {
                         alt={asset.shotAt ? formatShotAt(asset.shotAt) : '图集照片'}
                         draggable={false}
                         loading="lazy"
-                        className={clsx('pointer-events-none h-full w-full object-cover', isAdded && 'opacity-60')}
+                        className={clsx('pointer-events-none h-full w-full object-cover', isUsed && 'opacity-60')}
                       />
-                      {isAdded && (
+                      {isUsed && (
                         <div className="pointer-events-none absolute inset-0 flex items-center justify-center bg-white/40">
                           <span className="rounded-full bg-white/95 px-2.5 py-1 text-[11px] font-medium text-pink-500">
                             已添加
