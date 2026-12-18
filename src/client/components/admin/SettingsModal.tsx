@@ -1,8 +1,7 @@
-import { useRef, useState } from 'react'
-import { Loader2, Upload, X } from 'lucide-react'
+import { useState } from 'react'
+import { Loader2, X } from 'lucide-react'
 import type { Settings } from '../../../shared/types'
-import { apiFetch, apiJson } from '../../lib/api'
-import { processAvatar } from '../../lib/image'
+import { apiJson } from '../../lib/api'
 import type { ToastType } from '../ui/Toast'
 
 interface Props {
@@ -84,30 +83,10 @@ export function SettingsModal({ settings, onClose, onSaved, toast }: Props) {
   const [categories, setCategories] = useState(settings.presets.categories)
   const [seasons, setSeasons] = useState(settings.presets.seasons)
   const [sizes, setSizes] = useState(settings.presets.sizes)
-  const [avatarUrl, setAvatarUrl] = useState<string | null>(settings.tina.avatarUrl)
   const [heightCm, setHeightCm] = useState(settings.tina.heightCm != null ? String(settings.tina.heightCm) : '')
   const [weightKg, setWeightKg] = useState(settings.tina.weightKg != null ? String(settings.tina.weightKg) : '')
   const [note, setNote] = useState(settings.tina.note)
   const [saving, setSaving] = useState(false)
-  const [avatarBusy, setAvatarBusy] = useState(false)
-  const avatarInputRef = useRef<HTMLInputElement>(null)
-
-  const uploadAvatar = async (file: File) => {
-    if (avatarBusy) return
-    setAvatarBusy(true)
-    try {
-      const blob = await processAvatar(file)
-      const form = new FormData()
-      form.append('file', blob, 'avatar.webp')
-      const res = await apiFetch<{ url: string }>('/api/admin/avatar', { method: 'POST', body: form })
-      setAvatarUrl(res.url)
-      toast('头像已上传，记得点保存', 'success')
-    } catch (e) {
-      toast(e instanceof Error ? e.message : '头像上传失败', 'error')
-    } finally {
-      setAvatarBusy(false)
-    }
-  }
 
   const save = async () => {
     if (saving) return
@@ -129,7 +108,7 @@ export function SettingsModal({ settings, onClose, onSaved, toast }: Props) {
     try {
       const res = await apiJson<{ settings: Settings }>('/api/admin/settings', 'PUT', {
         presets: { categories, seasons, sizes },
-        tina: { avatarUrl, heightCm: h, weightKg: w, note },
+        tina: { heightCm: h, weightKg: w, note },
       })
       onSaved(res.settings)
       toast('设置已保存', 'success')
@@ -158,42 +137,6 @@ export function SettingsModal({ settings, onClose, onSaved, toast }: Props) {
         <div className="mt-5 space-y-5">
           <div>
             <p className="text-sm font-medium text-zinc-700">Tina 虚拟人</p>
-            <div className="mt-3 flex items-center gap-4">
-              <div className="relative h-20 w-20 shrink-0 overflow-hidden rounded-full bg-pink-100">
-                {avatarUrl ? (
-                  <img src={avatarUrl} alt="Tina 头像" className="h-full w-full object-cover" />
-                ) : (
-                  <div className="grid h-full w-full place-items-center font-sans text-2xl text-pink-500">T</div>
-                )}
-              </div>
-              <div className="flex flex-col gap-2">
-                <button
-                  type="button"
-                  onClick={() => avatarInputRef.current?.click()}
-                  disabled={avatarBusy}
-                  className="flex w-fit items-center gap-1.5 rounded-full bg-pink-100 px-4 py-1.5 text-sm text-pink-600 transition hover:bg-pink-200 disabled:opacity-50"
-                >
-                  {avatarBusy ? <Loader2 className="h-4 w-4 animate-spin" /> : <Upload className="h-4 w-4" />}
-                  {avatarUrl ? '更换头像' : '上传头像'}
-                </button>
-                {avatarUrl && (
-                  <button type="button" onClick={() => setAvatarUrl(null)} className="w-fit text-xs text-zinc-400 hover:text-red-500">
-                    移除头像
-                  </button>
-                )}
-                <input
-                  ref={avatarInputRef}
-                  type="file"
-                  accept="image/*,.heic,.heif"
-                  className="hidden"
-                  onChange={(e) => {
-                    const f = e.target.files?.[0]
-                    e.target.value = ''
-                    if (f) void uploadAvatar(f)
-                  }}
-                />
-              </div>
-            </div>
             <div className="mt-3 grid grid-cols-2 gap-3">
               <label className="block">
                 <span className="text-xs text-zinc-500">身高（cm）</span>
@@ -247,7 +190,7 @@ export function SettingsModal({ settings, onClose, onSaved, toast }: Props) {
           <button
             type="button"
             onClick={() => void save()}
-            disabled={saving || avatarBusy}
+            disabled={saving}
             className="flex items-center gap-1.5 rounded-full bg-pink-400 px-5 py-2 text-sm font-medium text-white transition hover:bg-pink-500 disabled:opacity-50"
           >
             {saving && <Loader2 className="h-4 w-4 animate-spin" />}

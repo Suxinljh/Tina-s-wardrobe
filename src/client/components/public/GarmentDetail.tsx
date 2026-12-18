@@ -1,6 +1,6 @@
 import { useLayoutEffect, useRef, useState } from 'react'
 import { X } from 'lucide-react'
-import type { Garment, Settings, TinaProfile } from '../../../shared/types'
+import type { Garment } from '../../../shared/types'
 import { isSoldOut, statusLabel } from '../../../shared/types'
 import { formatPrice } from '../../lib/format'
 import { Carousel } from './Carousel'
@@ -69,40 +69,11 @@ function Description({ text }: { text: string }) {
   )
 }
 
-function TinaCard({ tina }: { tina: TinaProfile }) {
-  const hasInfo = !!(tina.avatarUrl || tina.heightCm != null || tina.weightKg != null || tina.note)
-  if (!hasInfo) return null
-  const metrics = [
-    tina.heightCm != null ? `身高 ${tina.heightCm}cm` : null,
-    tina.weightKg != null ? `体重 ${tina.weightKg}kg` : null,
-  ].filter(Boolean)
-  return (
-    <div className="mt-6 flex items-center gap-4 rounded-2xl bg-pink-50 p-4">
-      {tina.avatarUrl ? (
-        <img src={tina.avatarUrl} alt="Tina" className="h-16 w-16 shrink-0 rounded-full bg-pink-100 object-cover" />
-      ) : (
-        <div className="grid h-16 w-16 shrink-0 place-items-center rounded-full bg-pink-200 font-sans text-2xl text-pink-600">
-          T
-        </div>
-      )}
-      <div className="min-w-0">
-        <p className="font-medium text-zinc-800">
-          Tina <span className="ml-1 text-xs font-normal text-zinc-400">虚拟人</span>
-        </p>
-        {metrics.length > 0 && <p className="mt-0.5 text-sm text-zinc-500">{metrics.join(' · ')}</p>}
-        {tina.note && <p className="mt-1 text-sm leading-snug text-zinc-500">{tina.note}</p>}
-      </div>
-    </div>
-  )
-}
-
 export function GarmentDetail({
   garment,
-  settings,
   onClose,
 }: {
   garment: Garment
-  settings: Settings
   onClose?: () => void
 }) {
   const price = formatPrice(garment.price)
@@ -159,8 +130,6 @@ export function GarmentDetail({
         )}
 
         {garment.description && <Description text={garment.description} />}
-
-        <TinaCard tina={settings.tina} />
       </div>
     </div>
   )

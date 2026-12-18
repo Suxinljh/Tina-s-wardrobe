@@ -340,7 +340,7 @@ export default function HomePage() {
 
               {isDesktop && selected && (
                 <aside className="sticky top-6 max-h-[calc(100vh-3rem)] w-[390px] shrink-0 overflow-y-auto rounded-3xl bg-white p-2 xl:w-[410px]">
-                  <GarmentDetail garment={selected} settings={site.settings} onClose={() => setSelectedId(null)} />
+                  <GarmentDetail garment={selected} onClose={() => setSelectedId(null)} />
                 </aside>
               )}
             </div>
@@ -394,7 +394,7 @@ export default function HomePage() {
           />
           <div className="animate-sheet-up relative max-h-[90vh] w-full overflow-y-auto rounded-t-3xl bg-white p-2 pb-8">
             <div className="mx-auto mb-3 h-1 w-10 rounded-full bg-pink-200" />
-            <GarmentDetail garment={selected} settings={site.settings} onClose={() => setSelectedId(null)} />
+            <GarmentDetail garment={selected} onClose={() => setSelectedId(null)} />
           </div>
         </div>
       )}
