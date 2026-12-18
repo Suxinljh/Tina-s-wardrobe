@@ -262,7 +262,7 @@ export default function HomePage() {
     <div className="min-h-screen bg-pink-50">
       <div className="mx-auto max-w-[1600px] px-4 pb-24 pt-8 md:px-8 md:pt-12">
         <header className="flex flex-wrap items-center gap-x-2 gap-y-3 md:gap-x-3">
-          <h1 className="mr-1 font-sans text-3xl tracking-wide text-zinc-900 md:mr-2 md:text-[40px]">
+          <h1 className="mr-1 font-sans text-base tracking-wide text-zinc-900 md:mr-2 md:text-xl">
             Tina's <span className="text-pink-400">衣橱</span>
           </h1>
           {site && (
@@ -329,10 +329,11 @@ export default function HomePage() {
                   href="https://www.xiaohongshu.com/user/profile/5b94cb75186904000124051b"
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="flex items-center gap-1.5 rounded-full bg-[#ff2442] px-4 py-0.5 text-sm text-white transition hover:bg-[#e01f3b]"
+                  aria-label="去小红书买"
+                  title="去小红书买"
+                  className="grid h-9 w-9 place-items-center rounded-full bg-[#ff2442] text-white transition hover:bg-[#e01f3b]"
                 >
-                  <XiaohongshuIcon className="h-8 w-auto" />
-                  去小红书买
+                  <XiaohongshuIcon className="h-5 w-auto" />
                 </a>
               </div>
             </>
