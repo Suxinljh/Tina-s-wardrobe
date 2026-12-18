@@ -312,7 +312,7 @@ export default function HomePage() {
                   rel="noopener noreferrer"
                   className="flex items-center gap-1.5 rounded-full bg-[#ff2442] px-4 py-2 text-sm text-white transition hover:bg-[#e01f3b]"
                 >
-                  <XiaohongshuIcon className="h-4 w-4" />
+                  <XiaohongshuIcon className="h-8 w-auto" />
                   去小红书买
                 </a>
               </div>
