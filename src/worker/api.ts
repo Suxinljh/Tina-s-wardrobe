@@ -366,7 +366,7 @@ admin.delete('/assets/:id', async (c) => {
 })
 
 admin.post('/garments', async (c) => {
-  const body = await c.req.json<{ imageIds?: unknown }>().catch(() => null)
+  const body = await c.req.json<Record<string, unknown>>().catch(() => null)
   const ids = cleanStringArray(body?.imageIds, 200, 64)
   if (!ids || ids.length === 0) return c.json({ error: '请至少添加一张图片' }, 400)
 
@@ -376,13 +376,40 @@ admin.post('/garments', async (c) => {
 
   const seq = await c.env.DB.prepare('SELECT COALESCE(MAX(id), 0) + 1 AS next FROM garments').first<{ next: number }>()
   const nextId = Number(seq?.next ?? 1)
-  const name = `衣服${String(nextId).padStart(4, '0')}`
+
+  const name =
+    typeof body?.name === 'string' && body.name.trim()
+      ? body.name.trim().slice(0, 60)
+      : `衣服${String(nextId).padStart(4, '0')}`
+  const description = typeof body?.description === 'string' ? body.description.trim().slice(0, 4000) || null : null
+  const categories = cleanStringArray(body?.categories) ?? []
+  const seasons = cleanStringArray(body?.seasons) ?? []
+  const size = typeof body?.size === 'string' && body.size.trim() ? body.size.trim().slice(0, 30) : null
+  let price: number | null = null
+  if (body?.price !== null && body?.price !== '' && body?.price !== undefined) {
+    const p = Number(body.price)
+    if (!Number.isInteger(p) || p < 0 || p > 100_000_000) return c.json({ error: '价格格式错误' }, 400)
+    price = p
+  }
+  const note = typeof body?.note === 'string' ? body.note.trim().slice(0, 2000) || null : null
   const now = new Date().toISOString()
 
   const statements = [
     c.env.DB.prepare(
-      'INSERT INTO garments (id, name, description, categories, seasons, size, price, note, status, created_at, updated_at) VALUES (?, ?, NULL, ?, ?, NULL, NULL, NULL, ?, ?, ?)',
-    ).bind(nextId, name, JSON.stringify([]), JSON.stringify([]), 'on_sale', now, now),
+      'INSERT INTO garments (id, name, description, categories, seasons, size, price, note, status, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)',
+    ).bind(
+      nextId,
+      name,
+      description,
+      JSON.stringify(categories),
+      JSON.stringify(seasons),
+      size,
+      price,
+      note,
+      'on_sale',
+      now,
+      now,
+    ),
     ...ids.map((assetId, idx) =>
       c.env.DB.prepare('INSERT INTO garment_images (garment_id, asset_id, position) VALUES (?, ?, ?)').bind(nextId, assetId, idx),
     ),

@@ -6,7 +6,8 @@ import type { AdminState, Asset, Garment, GarmentStatus, Settings } from '../../
 import { statusLabel } from '../../shared/types'
 import { ApiError, apiFetch, apiGet, apiJson } from '../lib/api'
 import { processImage } from '../lib/image'
-import { GalleryTab, type EditDraft } from '../components/admin/GalleryTab'
+import { centsToYuanInput, yuanToCents } from '../lib/format'
+import { GalleryTab, type DraftInfo, type EditDraft } from '../components/admin/GalleryTab'
 import { GarmentsTab } from '../components/admin/GarmentsTab'
 import { SettingsModal } from '../components/admin/SettingsModal'
 import { ConfirmDialog } from '../components/ui/ConfirmDialog'
@@ -14,10 +15,25 @@ import { ToastView, useToast } from '../components/ui/Toast'
 
 type PendingSwitch = { type: 'garment'; garment: Garment } | { type: 'new' }
 
+function pickInfo(d: DraftInfo): DraftInfo {
+  return {
+    name: d.name,
+    description: d.description,
+    categories: d.categories,
+    seasons: d.seasons,
+    size: d.size,
+    price: d.price,
+    note: d.note,
+  }
+}
+
 function draftDirty(draft: EditDraft | null): boolean {
   if (!draft) return false
-  if (draft.isNew) return draft.images.length > 0
+  const info = pickInfo(draft)
+  const infoDirty = JSON.stringify(info) !== JSON.stringify(pickInfo(draft.initialInfo))
+  if (draft.isNew) return draft.images.length > 0 || infoDirty
   return (
+    infoDirty ||
     draft.images.length !== draft.initialImages.length ||
     draft.images.some((id, i) => id !== draft.initialImages[i])
   )
@@ -68,19 +84,35 @@ export default function AdminPage() {
 
   const enterEditGarment = (g: Garment) => {
     const ids = g.images.map((i) => i.id)
-    setEditing({ garmentId: g.id, isNew: false, name: g.name, images: ids, initialImages: ids })
+    const info: DraftInfo = {
+      name: g.name,
+      description: g.description ?? '',
+      categories: g.categories,
+      seasons: g.seasons,
+      size: g.size,
+      price: centsToYuanInput(g.price),
+      note: g.note ?? '',
+    }
+    setEditing({ garmentId: g.id, isNew: false, ...info, images: ids, initialImages: ids, initialInfo: info })
   }
 
   const enterNewDraft = () => {
     const garments = stateRef.current?.garments ?? []
     const maxId = garments.reduce((m, g) => Math.max(m, g.id), 0)
-    setEditing({
-      garmentId: null,
-      isNew: true,
+    const info: DraftInfo = {
       name: `衣服${String(maxId + 1).padStart(4, '0')}`,
-      images: [],
-      initialImages: [],
-    })
+      description: '',
+      categories: [],
+      seasons: [],
+      size: null,
+      price: '',
+      note: '',
+    }
+    setEditing({ garmentId: null, isNew: true, ...info, images: [], initialImages: [], initialInfo: info })
+  }
+
+  const onUpdateDraft = (patch: Partial<DraftInfo>) => {
+    setEditing((prev) => (prev ? { ...prev, ...patch } : prev))
   }
 
   const onRequestEdit = (g: Garment) => {
@@ -108,14 +140,35 @@ export default function AdminPage() {
       showToast('请至少添加一张图片', 'error')
       return false
     }
+    const name = draft.name.trim()
+    if (!name) {
+      showToast('名称不能为空', 'error')
+      return false
+    }
+    const priceRes = yuanToCents(draft.price)
+    if (!priceRes.ok) {
+      showToast('价格格式不正确，请输入非负数字', 'error')
+      return false
+    }
+    const info = {
+      name,
+      description: draft.description,
+      categories: draft.categories,
+      seasons: draft.seasons,
+      size: draft.size,
+      price: priceRes.value,
+      note: draft.note,
+    }
     setSaving(true)
     try {
       if (draft.isNew) {
         const { garment } = await apiJson<{ garment: Garment }>('/api/admin/garments', 'POST', {
           imageIds: draft.images,
+          ...info,
         })
         setState((s) => (s ? { ...s, garments: [garment, ...s.garments] } : s))
       } else if (draft.garmentId != null) {
+        await apiJson<{ garment: Garment }>(`/api/admin/garments/${draft.garmentId}`, 'PATCH', info)
         const { garment } = await apiJson<{ garment: Garment }>(
           `/api/admin/garments/${draft.garmentId}/images`,
           'PUT',
@@ -392,6 +445,7 @@ export default function AdminPage() {
           <GalleryTab
             assets={state.assets}
             garments={state.garments}
+            presets={state.settings.presets}
             editing={editing}
             saving={saving}
             busyCount={busyCount}
@@ -399,6 +453,7 @@ export default function AdminPage() {
             onCancel={onCancelEditing}
             onRequestEdit={onRequestEdit}
             onRequestNew={onRequestNew}
+            onUpdateDraft={onUpdateDraft}
             onAddAssetsToDraft={onAddAssetsToDraft}
             onReorderDraft={onReorderDraft}
             onRemoveDraftImage={onRemoveDraftImage}
@@ -467,7 +522,7 @@ export default function AdminPage() {
       <ConfirmDialog
         open={pendingCancel}
         title="放弃未保存的修改？"
-        message="退出后，刚刚对图片的调整不会保留。"
+        message="退出后，刚刚对图片和衣服信息的调整不会保留。"
         confirmText="放弃修改"
         danger
         onCancel={() => setPendingCancel(false)}

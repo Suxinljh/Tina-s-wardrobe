@@ -1,17 +1,27 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Check, Loader2, Plus, Trash2, Upload } from 'lucide-react'
 import clsx from 'clsx'
-import type { Asset, Garment } from '../../../shared/types'
+import type { Asset, Garment, Presets } from '../../../shared/types'
 import { formatShotAt } from '../../lib/format'
 import { mediaUrl } from '../../lib/api'
 import type { ToastType } from '../ui/Toast'
 
-export interface EditDraft {
+export interface DraftInfo {
+  name: string
+  description: string
+  categories: string[]
+  seasons: string[]
+  size: string | null
+  price: string
+  note: string
+}
+
+export interface EditDraft extends DraftInfo {
   garmentId: number | null
   isNew: boolean
-  name: string
   images: string[]
   initialImages: string[]
+  initialInfo: DraftInfo
 }
 
 interface DragState {
@@ -31,6 +41,7 @@ type Pending =
 interface GalleryTabProps {
   assets: Asset[]
   garments: Garment[]
+  presets: Presets
   editing: EditDraft | null
   saving: boolean
   busyCount: number
@@ -38,6 +49,7 @@ interface GalleryTabProps {
   onCancel: () => void
   onRequestEdit: (garment: Garment) => void
   onRequestNew: () => void
+  onUpdateDraft: (patch: Partial<DraftInfo>) => void
   onAddAssetsToDraft: (ids: string[]) => void
   onReorderDraft: (from: number, to: number) => void
   onRemoveDraftImage: (assetId: string) => void
@@ -47,10 +59,144 @@ interface GalleryTabProps {
   toast: (msg: string, type?: ToastType) => void
 }
 
+function unique(...lists: (string | null | undefined)[][]): string[] {
+  const out: string[] = []
+  for (const list of lists) for (const v of list) if (v && !out.includes(v)) out.push(v)
+  return out
+}
+
+function InfoChip({
+  active,
+  onClick,
+  children,
+}: {
+  active: boolean
+  onClick: () => void
+  children: React.ReactNode
+}) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      aria-pressed={active}
+      className={clsx(
+        'rounded-full px-3.5 py-1.5 text-sm transition',
+        active ? 'bg-pink-400 text-white' : 'bg-pink-50 text-zinc-600 hover:bg-pink-100',
+      )}
+    >
+      {children}
+    </button>
+  )
+}
+
+const fieldCls =
+  'w-full rounded-xl bg-pink-50 px-3.5 py-2 text-sm text-zinc-800 outline-none placeholder:text-zinc-400 focus:ring-2 focus:ring-pink-300'
+
+function DraftInfoEditor({
+  draft,
+  presets,
+  onUpdate,
+}: {
+  draft: DraftInfo
+  presets: Presets
+  onUpdate: (patch: Partial<DraftInfo>) => void
+}) {
+  const categoryOptions = useMemo(() => unique(presets.categories, draft.categories), [presets.categories, draft.categories])
+  const seasonOptions = useMemo(() => unique(presets.seasons, draft.seasons), [presets.seasons, draft.seasons])
+  const sizeOptions = useMemo(() => unique(presets.sizes, draft.size ? [draft.size] : []), [presets.sizes, draft.size])
+
+  const toggleMulti = (key: 'categories' | 'seasons', value: string) => {
+    const list = draft[key]
+    onUpdate({ [key]: list.includes(value) ? list.filter((x) => x !== value) : [...list, value] })
+  }
+
+  return (
+    <div className="mt-4 border-t border-pink-50 pt-4">
+      <div className="grid gap-3 md:grid-cols-2">
+        <label className="block">
+          <span className="text-xs text-zinc-500">
+            名称 <span className="text-pink-400">*</span>
+          </span>
+          <input
+            value={draft.name}
+            onChange={(e) => onUpdate({ name: e.target.value })}
+            maxLength={60}
+            placeholder="衣服名称"
+            className={fieldCls + ' mt-1.5'}
+          />
+        </label>
+        <label className="block">
+          <span className="text-xs text-zinc-500">价格（元）</span>
+          <input
+            value={draft.price}
+            onChange={(e) => onUpdate({ price: e.target.value })}
+            inputMode="decimal"
+            placeholder="选填"
+            className={fieldCls + ' mt-1.5'}
+          />
+        </label>
+        <label className="block md:col-span-2">
+          <span className="text-xs text-zinc-500">描述</span>
+          <textarea
+            value={draft.description}
+            onChange={(e) => onUpdate({ description: e.target.value })}
+            rows={2}
+            placeholder="面料、版型、搭配灵感…"
+            className={fieldCls + ' mt-1.5 resize-y'}
+          />
+        </label>
+        <div className="md:col-span-2">
+          <p className="text-xs text-zinc-500">分类</p>
+          <div className="mt-1.5 flex flex-wrap gap-2">
+            {categoryOptions.map((opt) => (
+              <InfoChip key={opt} active={draft.categories.includes(opt)} onClick={() => toggleMulti('categories', opt)}>
+                {opt}
+              </InfoChip>
+            ))}
+          </div>
+        </div>
+        <div>
+          <p className="text-xs text-zinc-500">季节</p>
+          <div className="mt-1.5 flex flex-wrap gap-2">
+            {seasonOptions.map((opt) => (
+              <InfoChip key={opt} active={draft.seasons.includes(opt)} onClick={() => toggleMulti('seasons', opt)}>
+                {opt}
+              </InfoChip>
+            ))}
+          </div>
+        </div>
+        <div>
+          <p className="text-xs text-zinc-500">尺码</p>
+          <div className="mt-1.5 flex flex-wrap gap-2">
+            {sizeOptions.map((opt) => (
+              <InfoChip key={opt} active={draft.size === opt} onClick={() => onUpdate({ size: draft.size === opt ? null : opt })}>
+                {opt}
+              </InfoChip>
+            ))}
+          </div>
+        </div>
+        <label className="block md:col-span-2">
+          <span className="text-xs text-zinc-500">
+            备注 <span className="text-[11px] text-zinc-400">仅自己可见，不在前台展示</span>
+          </span>
+          <textarea
+            value={draft.note}
+            onChange={(e) => onUpdate({ note: e.target.value })}
+            rows={2}
+            placeholder="入手渠道、尺码感受、瑕疵说明…"
+            className={fieldCls + ' mt-1.5 resize-y'}
+          />
+        </label>
+      </div>
+    </div>
+  )
+}
+
 export function GalleryTab(props: GalleryTabProps) {
   const {
     assets,
     garments,
+    presets,
     editing,
     saving,
     busyCount,
@@ -58,6 +204,7 @@ export function GalleryTab(props: GalleryTabProps) {
     onCancel,
     onRequestEdit,
     onRequestNew,
+    onUpdateDraft,
     onAddAssetsToDraft,
     onReorderDraft,
     onRemoveDraftImage,
@@ -473,7 +620,7 @@ export function GalleryTab(props: GalleryTabProps) {
         >
           {!editing ? (
             <div className="flex min-h-[104px] items-center justify-center text-center text-sm text-zinc-400">
-              点击右侧「新增」新建一件衣服，或选择已有衣服继续编辑
+              点击下方「新增」新建一件衣服，或选择已有衣服继续编辑
             </div>
           ) : (
             <>
@@ -566,6 +713,8 @@ export function GalleryTab(props: GalleryTabProps) {
                   }}
                 />
               </div>
+
+              <DraftInfoEditor draft={editing} presets={presets} onUpdate={onUpdateDraft} />
             </>
           )}
         </section>
@@ -646,15 +795,19 @@ export function GalleryTab(props: GalleryTabProps) {
           )}
         </div>
 
+        </aside>
+
+      {/* 悬浮在页面底部中间的新增按钮 */}
+      <div className="pointer-events-none fixed inset-x-0 bottom-5 z-40 flex justify-center px-4">
         <button
           type="button"
           onClick={onRequestNew}
-          className="flex items-center justify-center gap-2 rounded-2xl bg-white py-5 text-base font-medium text-zinc-700 transition hover:bg-pink-100 hover:text-pink-600"
+          className="pointer-events-auto flex items-center gap-2 rounded-full bg-white/90 px-7 py-3 text-base font-medium text-zinc-700 shadow-lg shadow-pink-300/40 ring-1 ring-pink-100 backdrop-blur-md transition hover:bg-pink-100 hover:text-pink-600"
         >
           <Plus className="h-5 w-5" />
           新增
         </button>
-      </aside>
+      </div>
 
       {/* 拖拽时的浮动预览 */}
       {drag && (
