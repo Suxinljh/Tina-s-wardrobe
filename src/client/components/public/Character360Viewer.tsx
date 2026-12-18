@@ -602,7 +602,7 @@ export function Character360Viewer({
         onDoubleClick={handleDoubleClick}
         onDragStart={(e) => e.preventDefault()}
         className={clsx(
-          'relative aspect-[800/1067] w-full max-w-[420px] touch-pan-y select-none overflow-hidden rounded-3xl outline-none focus-visible:ring-4 focus-visible:ring-pink-200',
+          'relative aspect-[800/1067] w-full max-w-[420px] touch-pan-y select-none rounded-3xl outline-none focus-visible:ring-4 focus-visible:ring-pink-200',
           isDragging ? 'cursor-grabbing' : 'cursor-grab',
         )}
       >
