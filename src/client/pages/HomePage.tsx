@@ -6,6 +6,7 @@ import { useMediaQuery } from '../hooks/useMediaQuery'
 import type { Garment, PublicSession, PublicSite } from '../../shared/types'
 import { isSoldOut, statusLabel, SOLD_OUT_WATERMARK_URL } from '../../shared/types'
 import { Character360Viewer } from '../components/public/Character360Viewer'
+import { Dropdown } from '../components/public/Dropdown'
 import { GarmentDetail } from '../components/public/GarmentDetail'
 import { TurnstileGate } from '../components/public/TurnstileGate'
 import { ToastView, useToast } from '../components/ui/Toast'
@@ -88,40 +89,6 @@ function GarmentCard({
   )
 }
 
-function FilterSelect({
-  ariaLabel,
-  allLabel,
-  value,
-  onChange,
-  options,
-}: {
-  ariaLabel: string
-  allLabel: string
-  value: string
-  onChange: (v: string) => void
-  options: string[]
-}) {
-  if (options.length === 0) return null
-  return (
-    <div className="relative shrink-0">
-      <select
-        value={value}
-        onChange={(e) => onChange(e.target.value)}
-        aria-label={ariaLabel}
-        className="appearance-none rounded-full bg-white py-2 pl-4 pr-9 text-sm text-zinc-700 outline-none focus-visible:ring-2 focus-visible:ring-pink-300"
-      >
-        <option value="">{allLabel}</option>
-        {options.map((opt) => (
-          <option key={opt} value={opt}>
-            {opt}
-          </option>
-        ))}
-      </select>
-      <ChevronDown className="pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-zinc-400" />
-    </div>
-  )
-}
-
 function HomeSkeleton() {
   const heights = ['aspect-[3/4]', 'aspect-[4/5]', 'aspect-square', 'aspect-[3/4]', 'aspect-[4/5]', 'aspect-[5/6]', 'aspect-square', 'aspect-[3/4]']
   return (
@@ -138,8 +105,8 @@ export default function HomePage() {
   const [siteKey, setSiteKey] = useState<string | null>(null)
   const [site, setSite] = useState<PublicSite | null>(null)
   const [loadError, setLoadError] = useState('')
-  const [selCat, setSelCat] = useState('')
-  const [selSeason, setSelSeason] = useState('')
+  const [selCats, setSelCats] = useState<string[]>([])
+  const [selSeasons, setSelSeasons] = useState<string[]>([])
   const [sort, setSort] = useState<SortKey>('newest')
   const [selectedId, setSelectedId] = useState<number | null>(null)
   const [show360, setShow360] = useState(true)
@@ -195,13 +162,13 @@ export default function HomePage() {
 
   const list = useMemo(() => {
     let arr = site?.garments ?? []
-    if (selCat) arr = arr.filter((g) => g.categories.includes(selCat))
-    if (selSeason) arr = arr.filter((g) => g.seasons.includes(selSeason))
+    if (selCats.length > 0) arr = arr.filter((g) => g.categories.some((c) => selCats.includes(c)))
+    if (selSeasons.length > 0) arr = arr.filter((g) => g.seasons.some((s) => selSeasons.includes(s)))
     const sorted = [...arr]
     if (sort === 'price_asc') sorted.sort((a, b) => (a.price ?? Number.POSITIVE_INFINITY) - (b.price ?? Number.POSITIVE_INFINITY))
     if (sort === 'price_desc') sorted.sort((a, b) => (b.price ?? Number.NEGATIVE_INFINITY) - (a.price ?? Number.NEGATIVE_INFINITY))
     return sorted
-  }, [site, selCat, selSeason, sort])
+  }, [site, selCats, selSeasons, sort])
 
   // 当前查看的衣服被筛掉时收起面板
   useEffect(() => {
@@ -222,10 +189,10 @@ export default function HomePage() {
 
   const selected = useMemo(() => list.find((g) => g.id === selectedId) ?? null, [list, selectedId])
 
-  const hasFilter = selCat !== '' || selSeason !== ''
+  const hasFilter = selCats.length > 0 || selSeasons.length > 0
   const clearFilters = () => {
-    setSelCat('')
-    setSelSeason('')
+    setSelCats([])
+    setSelSeasons([])
   }
 
   if (session && !session.verified) {
@@ -253,20 +220,26 @@ export default function HomePage() {
           </h1>
           {site && (
             <>
-              <FilterSelect
-                ariaLabel="分类"
-                allLabel="全部分类"
-                value={selCat}
-                onChange={setSelCat}
-                options={categories}
-              />
-              <FilterSelect
-                ariaLabel="季节"
-                allLabel="全部季节"
-                value={selSeason}
-                onChange={setSelSeason}
-                options={seasons}
-              />
+              {categories.length > 0 && (
+                <Dropdown
+                  ariaLabel="分类"
+                  allLabel="全部分类"
+                  options={categories.map((c) => ({ value: c, label: c }))}
+                  value={selCats}
+                  onChange={setSelCats}
+                  multiple
+                />
+              )}
+              {seasons.length > 0 && (
+                <Dropdown
+                  ariaLabel="季节"
+                  allLabel="全部季节"
+                  options={seasons.map((s) => ({ value: s, label: s }))}
+                  value={selSeasons}
+                  onChange={setSelSeasons}
+                  multiple
+                />
+              )}
               {hasFilter && (
                 <button
                   type="button"
@@ -279,21 +252,14 @@ export default function HomePage() {
               )}
               <div className="ml-auto flex items-center gap-3 md:gap-4">
                 <p className="text-sm text-zinc-400">共 {list.length} 件</p>
-                <div className="relative shrink-0">
-                  <select
-                    value={sort}
-                    onChange={(e) => setSort(e.target.value as SortKey)}
-                    aria-label="排序方式"
-                    className="appearance-none rounded-full bg-white py-2 pl-4 pr-9 text-sm text-zinc-700 outline-none focus-visible:ring-2 focus-visible:ring-pink-300"
-                  >
-                    {SORT_OPTIONS.map((o) => (
-                      <option key={o.value} value={o.value}>
-                        {o.label}
-                      </option>
-                    ))}
-                  </select>
-                  <ChevronDown className="pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-zinc-400" />
-                </div>
+                <Dropdown
+                  ariaLabel="排序方式"
+                  allLabel="最新添加"
+                  options={SORT_OPTIONS.map((o) => ({ value: o.value, label: o.label }))}
+                  value={[sort]}
+                  onChange={(next) => setSort((next[0] as SortKey) ?? 'newest')}
+                  align="right"
+                />
               </div>
             </>
           )}
