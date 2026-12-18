@@ -14,6 +14,36 @@ import { ToastView, useToast } from '../components/ui/Toast'
 const TINA_360_BASE_URL = '/media/tina/360-v1'
 const TINA_360_FRAME_COUNT = 120
 
+const TINA_MESSAGES = [
+  '👋 Hi，我是 Tina',
+  '看中哪件可以找我聊聊～',
+  '搬家出闲置 ing…',
+  '我 167cm、55kg，每件衣服尺码都有轻微差别～',
+  '全部实拍，所见即所得',
+  '衣服都整理干净、包装好啦',
+  '喜欢哪件都可以来问我～',
+  '有问题随时找我，我都在哦',
+]
+
+function TinaSpeechBubble() {
+  const [index, setIndex] = useState(0)
+  useEffect(() => {
+    const timer = window.setInterval(() => setIndex((i) => (i + 1) % TINA_MESSAGES.length), 4200)
+    return () => window.clearInterval(timer)
+  }, [])
+  return (
+    <div className="pointer-events-none absolute bottom-full right-0 mb-2 w-max max-w-[240px]">
+      <div
+        key={index}
+        className="animate-bubble-in relative rounded-2xl bg-white/95 px-3.5 py-2 text-xs leading-relaxed text-zinc-600 shadow-md shadow-pink-200/50 ring-1 ring-pink-100 backdrop-blur-md"
+      >
+        {TINA_MESSAGES[index]}
+        <span className="absolute -bottom-[5px] right-6 h-2.5 w-2.5 rotate-45 rounded-[2px] bg-white/95" />
+      </div>
+    </div>
+  )
+}
+
 type SortKey = 'newest' | 'price_asc' | 'price_desc'
 
 const SORT_OPTIONS: { value: SortKey; label: string }[] = [
@@ -321,13 +351,14 @@ export default function HomePage() {
       {/* 右下角 360° 预览 */}
       <div className="fixed bottom-4 right-4 z-40">
         {show360 ? (
-          <div className="relative w-[140px] sm:w-[176px] md:w-[208px]">
+          <div className="group/card relative w-[140px] sm:w-[176px] md:w-[208px]">
+            <TinaSpeechBubble />
             <button
               type="button"
               onClick={() => setShow360(false)}
               aria-label="收起 360° 预览"
               title="收起"
-              className="absolute right-2 top-2 z-10 grid h-7 w-7 place-items-center rounded-full bg-white/70 text-zinc-500 shadow-sm backdrop-blur-md transition hover:bg-white hover:text-pink-500"
+              className="absolute right-2 top-2 z-10 grid h-7 w-7 place-items-center rounded-full bg-white/70 text-zinc-500 opacity-0 shadow-sm backdrop-blur-md transition hover:bg-white hover:text-pink-500 group-hover/card:opacity-100 group-focus-within/card:opacity-100 [@media(hover:none)]:opacity-100"
             >
               <ChevronDown className="h-4 w-4" />
             </button>

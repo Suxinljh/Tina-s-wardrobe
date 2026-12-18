@@ -587,7 +587,7 @@ export function Character360Viewer({
   }
 
   return (
-    <div className={clsx('flex w-full flex-col items-center gap-3', className)}>
+    <div className={clsx('group/fig flex w-full flex-col items-center gap-3', className)}>
       <div
         ref={containerRef}
         tabIndex={0}
@@ -625,7 +625,7 @@ export function Character360Viewer({
           style={{ WebkitUserDrag: 'none' } as CSSProperties}
         />
 
-        <div className="absolute bottom-3 right-3 z-10 flex items-center gap-1.5">
+        <div className="absolute bottom-3 right-3 z-10 flex items-center gap-1.5 opacity-0 transition-opacity duration-200 group-hover/fig:opacity-100 group-focus-within/fig:opacity-100 [@media(hover:none)]:opacity-100">
           <div className="group/info relative">
             <button
               type="button"
