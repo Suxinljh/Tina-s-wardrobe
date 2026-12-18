@@ -35,10 +35,10 @@ function TinaSpeechBubble({ messages }: { messages: string[] }) {
     <div className="pointer-events-none absolute bottom-full right-0 mb-2 w-max max-w-[240px]">
       <div
         key={`${index}-${current}`}
-        className="animate-bubble-in relative rounded-2xl bg-white/95 px-3.5 py-2 text-xs leading-relaxed text-zinc-600 shadow-md shadow-pink-200/50 ring-1 ring-pink-100 backdrop-blur-md"
+        className="animate-bubble-in relative rounded-2xl bg-white px-3.5 py-2 text-xs leading-relaxed text-zinc-600 shadow-md shadow-pink-200/50 ring-1 ring-pink-100"
       >
         {current}
-        <span className="absolute -bottom-[5px] right-6 h-2.5 w-2.5 rotate-45 rounded-[2px] bg-white/95" />
+        <span className="absolute -bottom-[5px] right-6 h-2.5 w-2.5 rotate-45 rounded-[2px] bg-white" />
       </div>
     </div>
   )
@@ -151,6 +151,7 @@ export default function HomePage() {
   const [sort, setSort] = useState<SortKey>('newest')
   const [selectedId, setSelectedId] = useState<number | null>(null)
   const [show360, setShow360] = useState(true)
+  const [figControlsVisible, setFigControlsVisible] = useState(true)
   const { toast, showToast } = useToast()
   const isDesktop = useMediaQuery('(min-width: 1024px)')
   const isMdUp = useMediaQuery('(min-width: 768px)')
@@ -260,9 +261,9 @@ export default function HomePage() {
 
   return (
     <div className="min-h-screen bg-pink-50">
-      <div className="mx-auto max-w-[1600px] px-4 pb-24 pt-8 md:px-8 md:pt-12">
-        <header className="flex flex-wrap items-center gap-x-2 gap-y-3 md:gap-x-3">
-          <h1 className="mr-1 font-sans text-base tracking-wide text-zinc-900 md:mr-2 md:text-xl">
+      <div className="mx-auto max-w-[1600px] px-4 pb-24 md:px-8">
+        <header className="sticky top-0 z-30 -mx-4 flex flex-wrap items-center gap-x-2 gap-y-3 bg-pink-50 px-4 pb-3 pt-6 md:-mx-8 md:gap-x-3 md:px-8 md:pt-9">
+          <h1 className="mr-1 font-sans text-[24px] leading-none tracking-wide text-zinc-900 md:mr-2">
             Tina's <span className="text-pink-400">衣橱</span>
           </h1>
           {site && (
@@ -331,9 +332,9 @@ export default function HomePage() {
                   rel="noopener noreferrer"
                   aria-label="去小红书买"
                   title="去小红书买"
-                  className="grid h-9 w-9 place-items-center rounded-full bg-[#ff2442] text-white transition hover:bg-[#e01f3b]"
+                  className="flex h-8 w-fit items-center rounded-full bg-[#ff2442] px-2.5 text-white transition hover:bg-[#e01f3b]"
                 >
-                  <XiaohongshuIcon className="h-5 w-auto" />
+                  <XiaohongshuIcon className="h-6 w-auto" />
                 </a>
               </div>
             </>
@@ -357,7 +358,7 @@ export default function HomePage() {
 
         {!loadError && site && (
           <>
-            <div className="mt-6 flex items-start gap-6 md:mt-8">
+            <div className="mt-2 flex items-start gap-6 md:mt-3">
               <div className="min-w-0 flex-1">
                 {list.length === 0 ? (
                   <div className="flex flex-col items-center justify-center rounded-3xl bg-white/70 py-24 text-center">
@@ -403,7 +404,10 @@ export default function HomePage() {
               onClick={() => setShow360(false)}
               aria-label="收起 360° 预览"
               title="收起"
-              className="absolute right-2 top-2 z-10 grid h-7 w-7 place-items-center rounded-full bg-white/70 text-zinc-500 opacity-0 shadow-sm backdrop-blur-md transition hover:bg-white hover:text-pink-500 group-hover/card:opacity-100 group-focus-within/card:opacity-100 [@media(hover:none)]:opacity-100"
+              className={clsx(
+                'absolute right-2 top-2 z-10 grid h-7 w-7 place-items-center rounded-full bg-white/70 text-zinc-500 shadow-sm backdrop-blur-md transition hover:bg-white hover:text-pink-500',
+                figControlsVisible ? 'opacity-100' : 'pointer-events-none opacity-0',
+              )}
             >
               <ChevronDown className="h-4 w-4" />
             </button>
@@ -413,6 +417,8 @@ export default function HomePage() {
               initialFrame={0}
               dragPixelsPerFrame={6}
               autoRotate
+              controlsVisible={figControlsVisible}
+              onControlsVisibleChange={setFigControlsVisible}
               alt="Tina Q 版人物"
             />
           </div>
@@ -438,7 +444,6 @@ export default function HomePage() {
             className="animate-fade-in absolute inset-0 bg-zinc-900/20"
           />
           <div className="animate-sheet-up relative max-h-[90vh] w-full overflow-y-auto rounded-t-3xl bg-white p-2 pb-8">
-            <div className="mx-auto mb-3 h-1 w-10 rounded-full bg-pink-200" />
             <GarmentDetail garment={selected} onClose={() => setSelectedId(null)} />
           </div>
         </div>

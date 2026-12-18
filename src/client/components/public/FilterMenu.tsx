@@ -1,5 +1,5 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
-import { Check, ChevronDown, SlidersHorizontal, X } from 'lucide-react'
+import { Check, SlidersHorizontal, X } from 'lucide-react'
 import clsx from 'clsx'
 import type { DropdownOption } from './Dropdown'
 
@@ -134,21 +134,13 @@ export function FilterMenu({
         onClick={() => (open ? setOpen(false) : openPanel())}
         aria-haspopup="dialog"
         aria-expanded={open}
-        aria-label="筛选"
+        aria-label={hasFilter ? `筛选（已选 ${activeCount} 项）` : '筛选'}
         className={clsx(
-          'flex items-center gap-1.5 rounded-full py-2 pl-4 pr-3 text-sm outline-none transition focus-visible:ring-2 focus-visible:ring-pink-300',
-          hasFilter ? 'bg-pink-400 text-white hover:bg-pink-500' : 'bg-white/80 text-zinc-700 hover:bg-white',
+          'grid h-8 w-8 place-items-center rounded-full outline-none transition focus-visible:ring-2 focus-visible:ring-pink-300',
+          hasFilter ? 'bg-pink-400 text-white hover:bg-pink-500' : 'bg-white/80 text-zinc-500 hover:bg-white',
         )}
       >
-        <SlidersHorizontal className={clsx('h-4 w-4', hasFilter ? 'text-white/90' : 'text-zinc-400')} />
-        <span>筛选{hasFilter ? ` · ${activeCount}` : ''}</span>
-        <ChevronDown
-          className={clsx(
-            'h-4 w-4 transition-transform duration-200',
-            hasFilter ? 'text-white/80' : 'text-zinc-400',
-            open && 'rotate-180',
-          )}
-        />
+        <SlidersHorizontal className="h-4 w-4" />
       </button>
 
       {open && pos && (

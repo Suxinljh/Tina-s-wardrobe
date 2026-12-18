@@ -4,7 +4,6 @@ import {
   useState,
   type CSSProperties,
   type KeyboardEvent as ReactKeyboardEvent,
-  type MouseEvent as ReactMouseEvent,
   type PointerEvent as ReactPointerEvent,
 } from 'react'
 import clsx from 'clsx'
@@ -21,6 +20,10 @@ export interface Character360ViewerProps {
   dragPixelsPerFrame?: number
   /** 是否自动旋转（默认 false） */
   autoRotate?: boolean
+  /** 是否显示悬浮按钮（不传则组件内部管理，单击人物可切换显示/隐藏） */
+  controlsVisible?: boolean
+  /** 悬浮按钮显隐变化回调 */
+  onControlsVisibleChange?: (visible: boolean) => void
   /** 自动旋转帧率，每秒切换的帧数（默认 12） */
   autoRotateFps?: number
   /** 无障碍描述 */
@@ -66,6 +69,8 @@ export function Character360Viewer({
   dragPixelsPerFrame: dragPixelsPerFrameProp = 4,
   autoRotate = false,
   autoRotateFps = 12,
+  controlsVisible,
+  onControlsVisibleChange,
   alt = '360° 旋转人物',
   className,
 }: Character360ViewerProps) {
@@ -94,6 +99,10 @@ export function Character360Viewer({
   const lastTargetRef = useRef(mod(Math.round(startFrame), frameCount))
   const dragRef = useRef<{ pointerId: number; lastX: number; lastT: number; velocity: number } | null>(null)
   const draggingRef = useRef(false)
+  const downInfoRef = useRef<{ x: number; y: number; t: number; moved: boolean } | null>(null)
+  const lastTapRef = useRef<{ x: number; y: number; t: number } | null>(null)
+  const singleTapTimerRef = useRef<number | null>(null)
+  const controlsShownRef = useRef(true)
   const momentumRafRef = useRef<number | null>(null)
   const displayRafRef = useRef<number | null>(null)
 
@@ -110,6 +119,21 @@ export function Character360Viewer({
   const [displayedFrame, setDisplayedFrame] = useState<number | null>(null)
   const [isDragging, setIsDragging] = useState(false)
   const [autoPlay, setAutoPlay] = useState(autoRotate)
+  const [internalControlsVisible, setInternalControlsVisible] = useState(true)
+  const controlsShown = controlsVisible ?? internalControlsVisible
+  controlsShownRef.current = controlsShown
+
+  const setControlsShown = (visible: boolean) => {
+    if (controlsVisible === undefined) setInternalControlsVisible(visible)
+    onControlsVisibleChange?.(visible)
+  }
+
+  // 卸载时清理单击延迟定时器
+  useEffect(() => {
+    return () => {
+      if (singleTapTimerRef.current != null) window.clearTimeout(singleTapTimerRef.current)
+    }
+  }, [])
 
   // ---------- 加载器（全部通过 ref 访问状态，避免闭包过期） ----------
 
@@ -492,6 +516,7 @@ export function Character360Viewer({
       lastT: performance.now(),
       velocity: 0,
     }
+    downInfoRef.current = { x: e.clientX, y: e.clientY, t: performance.now(), moved: false }
     draggingRef.current = true
     setIsDragging(true)
   }
@@ -499,6 +524,10 @@ export function Character360Viewer({
   const handlePointerMove = (e: ReactPointerEvent<HTMLDivElement>) => {
     const d = dragRef.current
     if (!d || d.pointerId !== e.pointerId) return
+    const info = downInfoRef.current
+    if (info && !info.moved && (Math.abs(e.clientX - info.x) > 6 || Math.abs(e.clientY - info.y) > 6)) {
+      info.moved = true
+    }
     const now = performance.now()
     const dx = e.clientX - d.lastX
     const dt = Math.max(1, now - d.lastT)
@@ -512,12 +541,14 @@ export function Character360Viewer({
     scheduleSync()
   }
 
-  const endDrag = (pointerId: number, allowInertia: boolean) => {
+  const endDrag = (pointerId: number, allowInertia: boolean, clientX?: number, clientY?: number) => {
     const d = dragRef.current
     if (!d || d.pointerId !== pointerId) return
     dragRef.current = null
     draggingRef.current = false
     setIsDragging(false)
+    const info = downInfoRef.current
+    downInfoRef.current = null
     const el = containerRef.current
     if (el?.hasPointerCapture(pointerId)) {
       try {
@@ -526,30 +557,53 @@ export function Character360Viewer({
         /* ignore */
       }
     }
+    const now = performance.now()
+    // 未发生拖动且时长较短的抬起视为单击 / 双击
+    const isTap = allowInertia && info != null && !info.moved && now - info.t < 500
+    if (isTap) {
+      handleTap(clientX ?? info.x, clientY ?? info.y)
+      return
+    }
     if (!allowInertia || status === 'error') return
-    const idleMs = performance.now() - d.lastT
+    const idleMs = now - d.lastT
     const decayed = d.velocity * Math.exp(-idleMs / 90)
     if (Math.abs(decayed) >= START_INERTIA_VELOCITY) startMomentum(decayed)
   }
 
-  const handlePointerUp = (e: ReactPointerEvent<HTMLDivElement>) => endDrag(e.pointerId, true)
+  const toggleAutoPlay = () => {
+    if (status === 'error') return
+    setAutoPlay((v) => !v)
+  }
+
+  const handleTap = (x: number, y: number) => {
+    const now = performance.now()
+    const last = lastTapRef.current
+    if (last && now - last.t < 320 && Math.abs(x - last.x) < 32 && Math.abs(y - last.y) < 32) {
+      // 双击：暂停 / 播放
+      lastTapRef.current = null
+      if (singleTapTimerRef.current != null) {
+        window.clearTimeout(singleTapTimerRef.current)
+        singleTapTimerRef.current = null
+      }
+      toggleAutoPlay()
+      return
+    }
+    lastTapRef.current = { x, y, t: now }
+    if (singleTapTimerRef.current != null) window.clearTimeout(singleTapTimerRef.current)
+    singleTapTimerRef.current = window.setTimeout(() => {
+      singleTapTimerRef.current = null
+      lastTapRef.current = null
+      setControlsShown(!controlsShownRef.current)
+    }, 280)
+  }
+
+  const handlePointerUp = (e: ReactPointerEvent<HTMLDivElement>) => endDrag(e.pointerId, true, e.clientX, e.clientY)
   const handlePointerCancel = (e: ReactPointerEvent<HTMLDivElement>) => endDrag(e.pointerId, false)
   const handleLostCapture = (e: ReactPointerEvent<HTMLDivElement>) => endDrag(e.pointerId, false)
 
   const stepBy = (delta: number) => {
     stopMomentum()
     positionRef.current = Math.round(positionRef.current) + delta
-    scheduleSync()
-  }
-
-  const resetToFront = () => {
-    stopMomentum()
-    if (dragRef.current) {
-      dragRef.current = null
-      draggingRef.current = false
-      setIsDragging(false)
-    }
-    positionRef.current = 0
     scheduleSync()
   }
 
@@ -561,11 +615,6 @@ export function Character360Viewer({
       e.preventDefault()
       stepBy(-1)
     }
-  }
-
-  const handleDoubleClick = (e: ReactMouseEvent<HTMLDivElement>) => {
-    if ((e.target as HTMLElement).closest('button')) return
-    resetToFront()
   }
 
   const retry = () => {
@@ -592,14 +641,13 @@ export function Character360Viewer({
         ref={containerRef}
         tabIndex={0}
         role="img"
-        aria-label={`${alt}，左右拖动旋转，方向键逐帧切换，双击回到正面`}
+        aria-label={`${alt}，左右拖动旋转，方向键逐帧切换，单击显示或隐藏按钮，双击暂停或播放`}
         onPointerDown={handlePointerDown}
         onPointerMove={handlePointerMove}
         onPointerUp={handlePointerUp}
         onPointerCancel={handlePointerCancel}
         onLostPointerCapture={handleLostCapture}
         onKeyDown={handleKeyDown}
-        onDoubleClick={handleDoubleClick}
         onDragStart={(e) => e.preventDefault()}
         className={clsx(
           'relative aspect-[800/1067] w-full max-w-[420px] touch-pan-y select-none rounded-3xl outline-none focus-visible:ring-4 focus-visible:ring-pink-200',
@@ -625,7 +673,12 @@ export function Character360Viewer({
           style={{ WebkitUserDrag: 'none' } as CSSProperties}
         />
 
-        <div className="absolute bottom-3 right-3 z-10 flex items-center gap-1.5 opacity-0 transition-opacity duration-200 group-hover/fig:opacity-100 group-focus-within/fig:opacity-100 [@media(hover:none)]:opacity-100">
+        <div
+          className={clsx(
+            'absolute bottom-3 right-3 z-10 flex items-center gap-1.5 transition-opacity duration-200',
+            controlsShown ? 'opacity-100' : 'pointer-events-none opacity-0',
+          )}
+        >
           <div className="group/info relative">
             <button
               type="button"
@@ -640,7 +693,7 @@ export function Character360Viewer({
               role="tooltip"
               className="pointer-events-none absolute bottom-full right-0 z-20 mb-2 w-max max-w-[240px] rounded-xl bg-zinc-800/90 px-3 py-1.5 text-xs leading-relaxed text-white opacity-0 transition-opacity duration-150 group-hover/info:opacity-100 group-focus-within/info:opacity-100"
             >
-              按住左右拖动旋转，双击回正
+              按住左右拖动旋转，单击显示/隐藏按钮，双击暂停/播放
             </div>
           </div>
 
