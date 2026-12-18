@@ -115,13 +115,16 @@ export function Carousel({
         </div>
 
         {watermarked && (
-          <img
-            src={SOLD_OUT_WATERMARK_URL}
-            alt=""
-            aria-hidden="true"
-            draggable={false}
-            className="pointer-events-none absolute inset-0 m-auto h-auto w-[78%] select-none object-contain"
-          />
+          <>
+            <div className="pointer-events-none absolute inset-0 bg-white/50" />
+            <img
+              src={SOLD_OUT_WATERMARK_URL}
+              alt=""
+              aria-hidden="true"
+              draggable={false}
+              className="pointer-events-none absolute inset-0 m-auto h-auto w-[78%] select-none object-contain"
+            />
+          </>
         )}
 
         {count > 1 && (

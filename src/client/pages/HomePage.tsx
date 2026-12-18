@@ -8,6 +8,7 @@ import { isSoldOut, statusLabel, SOLD_OUT_WATERMARK_URL } from '../../shared/typ
 import { Character360Viewer } from '../components/public/Character360Viewer'
 import { GarmentDetail } from '../components/public/GarmentDetail'
 import { TurnstileGate } from '../components/public/TurnstileGate'
+import { ToastView, useToast } from '../components/ui/Toast'
 
 const TINA_360_BASE_URL = '/media/tina/360-v1'
 const TINA_360_FRAME_COUNT = 120
@@ -72,13 +73,16 @@ function GarmentCard({
         </span>
       )}
       {soldOut && (
-        <img
-          src={SOLD_OUT_WATERMARK_URL}
-          alt=""
-          aria-hidden="true"
-          draggable={false}
-          className="pointer-events-none absolute inset-0 m-auto h-auto w-[88%] select-none object-contain"
-        />
+        <>
+          <div className="pointer-events-none absolute inset-0 bg-white/50" />
+          <img
+            src={SOLD_OUT_WATERMARK_URL}
+            alt=""
+            aria-hidden="true"
+            draggable={false}
+            className="pointer-events-none absolute inset-0 m-auto h-auto w-[88%] select-none object-contain"
+          />
+        </>
       )}
     </button>
   )
@@ -139,7 +143,19 @@ export default function HomePage() {
   const [sort, setSort] = useState<SortKey>('newest')
   const [selectedId, setSelectedId] = useState<number | null>(null)
   const [show360, setShow360] = useState(true)
+  const { toast, showToast } = useToast()
   const isDesktop = useMediaQuery('(min-width: 1024px)')
+
+  const onSelectGarment = useCallback(
+    (garment: Garment) => {
+      if (isSoldOut(garment.status)) {
+        showToast('这件已经卖掉了～')
+        return
+      }
+      setSelectedId(garment.id)
+    },
+    [showToast],
+  )
 
   const loadSite = useCallback(async () => {
     setLoadError('')
@@ -319,7 +335,7 @@ export default function HomePage() {
                   <div className="columns-2 gap-4 md:columns-3 xl:columns-4 2xl:columns-5">
                     {list.map((g) => (
                       <div key={g.id} className="mb-4 break-inside-avoid">
-                        <GarmentCard garment={g} selected={selectedId === g.id} onSelect={() => setSelectedId(g.id)} />
+                        <GarmentCard garment={g} selected={selectedId === g.id} onSelect={() => onSelectGarment(g)} />
                       </div>
                     ))}
                   </div>
@@ -385,6 +401,7 @@ export default function HomePage() {
           </div>
         </div>
       )}
+      <ToastView toast={toast} />
     </div>
   )
 }
