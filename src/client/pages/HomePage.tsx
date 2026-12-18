@@ -70,38 +70,36 @@ function GarmentCard({
   )
 }
 
-function ChipGroup({
-  label,
+function FilterSelect({
+  ariaLabel,
+  allLabel,
+  value,
+  onChange,
   options,
-  selected,
-  onToggle,
 }: {
-  label: string
+  ariaLabel: string
+  allLabel: string
+  value: string
+  onChange: (v: string) => void
   options: string[]
-  selected: string[]
-  onToggle: (opt: string) => void
 }) {
   if (options.length === 0) return null
   return (
-    <div className="flex flex-wrap items-center gap-1.5">
-      <span className="mr-1 text-xs text-zinc-400">{label}</span>
-      {options.map((opt) => {
-        const active = selected.includes(opt)
-        return (
-          <button
-            key={opt}
-            type="button"
-            onClick={() => onToggle(opt)}
-            aria-pressed={active}
-            className={clsx(
-              'rounded-full px-3.5 py-1.5 text-sm transition',
-              active ? 'bg-pink-400 text-white' : 'bg-white text-zinc-600 hover:bg-pink-100',
-            )}
-          >
+    <div className="relative shrink-0">
+      <select
+        value={value}
+        onChange={(e) => onChange(e.target.value)}
+        aria-label={ariaLabel}
+        className="appearance-none rounded-full bg-white py-2 pl-4 pr-9 text-sm text-zinc-700 outline-none focus-visible:ring-2 focus-visible:ring-pink-300"
+      >
+        <option value="">{allLabel}</option>
+        {options.map((opt) => (
+          <option key={opt} value={opt}>
             {opt}
-          </button>
-        )
-      })}
+          </option>
+        ))}
+      </select>
+      <ChevronDown className="pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-zinc-400" />
     </div>
   )
 }
@@ -123,7 +121,7 @@ export default function HomePage() {
   const [site, setSite] = useState<PublicSite | null>(null)
   const [loadError, setLoadError] = useState('')
   const [selCat, setSelCat] = useState('')
-  const [selSeasons, setSelSeasons] = useState<string[]>([])
+  const [selSeason, setSelSeason] = useState('')
   const [sort, setSort] = useState<SortKey>('newest')
   const [selectedId, setSelectedId] = useState<number | null>(null)
   const isDesktop = useMediaQuery('(min-width: 1024px)')
@@ -167,12 +165,12 @@ export default function HomePage() {
   const list = useMemo(() => {
     let arr = site?.garments ?? []
     if (selCat) arr = arr.filter((g) => g.categories.includes(selCat))
-    if (selSeasons.length > 0) arr = arr.filter((g) => g.seasons.some((s) => selSeasons.includes(s)))
+    if (selSeason) arr = arr.filter((g) => g.seasons.includes(selSeason))
     const sorted = [...arr]
     if (sort === 'price_asc') sorted.sort((a, b) => (a.price ?? Number.POSITIVE_INFINITY) - (b.price ?? Number.POSITIVE_INFINITY))
     if (sort === 'price_desc') sorted.sort((a, b) => (b.price ?? Number.NEGATIVE_INFINITY) - (a.price ?? Number.NEGATIVE_INFINITY))
     return sorted
-  }, [site, selCat, selSeasons, sort])
+  }, [site, selCat, selSeason, sort])
 
   // 当前查看的衣服被筛掉时收起面板
   useEffect(() => {
@@ -193,13 +191,10 @@ export default function HomePage() {
 
   const selected = useMemo(() => list.find((g) => g.id === selectedId) ?? null, [list, selectedId])
 
-  const toggle = (arr: string[], set: (v: string[]) => void, value: string) => {
-    set(arr.includes(value) ? arr.filter((x) => x !== value) : [...arr, value])
-  }
-  const hasFilter = selCat !== '' || selSeasons.length > 0
+  const hasFilter = selCat !== '' || selSeason !== ''
   const clearFilters = () => {
     setSelCat('')
-    setSelSeasons([])
+    setSelSeason('')
   }
 
   if (session && !session.verified) {
@@ -247,52 +242,37 @@ export default function HomePage() {
 
         {!loadError && site && (
           <>
-            <div className="mt-6 flex flex-col gap-3 md:mt-8 md:flex-row md:items-start md:justify-between md:gap-6">
-              <div className="flex flex-1 flex-col gap-2.5">
-                {categories.length > 0 && (
-                  <div className="flex items-center gap-1.5">
-                    <span className="mr-1 text-xs text-zinc-400">分类</span>
-                    <div className="relative">
-                      <select
-                        value={selCat}
-                        onChange={(e) => setSelCat(e.target.value)}
-                        aria-label="分类"
-                        className="appearance-none rounded-full bg-white py-1.5 pl-3.5 pr-8 text-sm text-zinc-600 outline-none transition focus-visible:ring-2 focus-visible:ring-pink-300"
-                      >
-                        <option value="">全部</option>
-                        {categories.map((opt) => (
-                          <option key={opt} value={opt}>
-                            {opt}
-                          </option>
-                        ))}
-                      </select>
-                      <ChevronDown className="pointer-events-none absolute right-2.5 top-1/2 h-4 w-4 -translate-y-1/2 text-zinc-400" />
-                    </div>
-                  </div>
-                )}
-                <ChipGroup
-                  label="季节"
-                  options={seasons}
-                  selected={selSeasons}
-                  onToggle={(opt) => toggle(selSeasons, setSelSeasons, opt)}
-                />
-                {hasFilter && (
-                  <button
-                    type="button"
-                    onClick={clearFilters}
-                    className="flex w-fit items-center gap-1 text-sm text-pink-500 hover:text-pink-600"
-                  >
-                    <X className="h-3.5 w-3.5" />
-                    清空筛选
-                  </button>
-                )}
-              </div>
-              <div className="relative shrink-0">
+            <div className="mt-6 flex flex-wrap items-center gap-2 md:mt-8 md:gap-3">
+              <FilterSelect
+                ariaLabel="分类"
+                allLabel="全部分类"
+                value={selCat}
+                onChange={setSelCat}
+                options={categories}
+              />
+              <FilterSelect
+                ariaLabel="季节"
+                allLabel="全部季节"
+                value={selSeason}
+                onChange={setSelSeason}
+                options={seasons}
+              />
+              {hasFilter && (
+                <button
+                  type="button"
+                  onClick={clearFilters}
+                  className="flex w-fit items-center gap-1 text-sm text-pink-500 hover:text-pink-600"
+                >
+                  <X className="h-3.5 w-3.5" />
+                  清空筛选
+                </button>
+              )}
+              <div className="relative ml-auto shrink-0">
                 <select
                   value={sort}
                   onChange={(e) => setSort(e.target.value as SortKey)}
                   aria-label="排序方式"
-                  className="w-full appearance-none rounded-full bg-white py-2 pl-4 pr-9 text-sm text-zinc-700 outline-none focus-visible:ring-2 focus-visible:ring-pink-300 md:w-auto"
+                  className="appearance-none rounded-full bg-white py-2 pl-4 pr-9 text-sm text-zinc-700 outline-none focus-visible:ring-2 focus-visible:ring-pink-300"
                 >
                   {SORT_OPTIONS.map((o) => (
                     <option key={o.value} value={o.value}>
