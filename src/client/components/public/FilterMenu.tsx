@@ -7,24 +7,21 @@ interface ChipGroupProps {
   options: DropdownOption[]
   value: string[]
   onToggle: (v: string) => void
-  multiple?: boolean
 }
 
-function ChipGroup({ options, value, onToggle, multiple = true }: ChipGroupProps) {
+function ChipGroup({ options, value, onToggle }: ChipGroupProps) {
   return (
     <div className="flex flex-wrap gap-2">
-      {multiple && (
-        <button
-          type="button"
-          onClick={() => value.length > 0 && onToggle('__all__')}
-          className={clsx(
-            'rounded-full px-3 py-1.5 text-sm transition',
-            value.length === 0 ? 'bg-pink-400 text-white' : 'bg-pink-50 text-zinc-600 hover:bg-pink-100',
-          )}
-        >
-          全部
-        </button>
-      )}
+      <button
+        type="button"
+        onClick={() => value.length > 0 && onToggle('__all__')}
+        className={clsx(
+          'rounded-full px-3 py-1.5 text-sm transition',
+          value.length === 0 ? 'bg-pink-400 text-white' : 'bg-pink-50 text-zinc-600 hover:bg-pink-100',
+        )}
+      >
+        全部
+      </button>
       {options.map((o) => {
         const sel = value.includes(o.value)
         return (
@@ -45,6 +42,23 @@ function ChipGroup({ options, value, onToggle, multiple = true }: ChipGroupProps
       })}
     </div>
   )
+}
+
+interface PanelPos {
+  top: number
+  left: number
+  width: number
+}
+
+const PANEL_MARGIN = 12
+const PANEL_GAP = 8
+const PANEL_MAX_WIDTH = 340
+
+function calcPos(rect: DOMRect): PanelPos {
+  const width = Math.min(PANEL_MAX_WIDTH, window.innerWidth - PANEL_MARGIN * 2)
+  const left = Math.min(Math.max(PANEL_MARGIN, rect.left), window.innerWidth - PANEL_MARGIN - width)
+  const top = Math.max(PANEL_MARGIN, rect.bottom + PANEL_GAP)
+  return { top, left, width }
 }
 
 /** 移动端合并筛选菜单：分类、季节、排序收进一个下拉面板 */
@@ -72,7 +86,7 @@ export function FilterMenu({
   onClear: () => void
 }) {
   const [open, setOpen] = useState(false)
-  const [pos, setPos] = useState<{ top: number; left: number; width: number } | null>(null)
+  const [pos, setPos] = useState<PanelPos | null>(null)
   const btnRef = useRef<HTMLButtonElement>(null)
   const panelRef = useRef<HTMLDivElement>(null)
 
@@ -82,9 +96,7 @@ export function FilterMenu({
   const openPanel = () => {
     const r = btnRef.current?.getBoundingClientRect()
     if (!r) return
-    const width = Math.min(340, window.innerWidth - 32)
-    const left = Math.min(Math.max(16, r.left), window.innerWidth - 16 - width)
-    setPos({ top: r.bottom + 8, left, width })
+    setPos(calcPos(r))
     setOpen(true)
   }
 
@@ -97,19 +109,40 @@ export function FilterMenu({
     const onKey = (e: KeyboardEvent) => {
       if (e.key === 'Escape') setOpen(false)
     }
-    const onClose = () => setOpen(false)
-    const onScroll = (e: Event) => {
-      if (panelRef.current?.contains(e.target as Node)) return
-      setOpen(false)
+
+    // 页面滚动 / 视口变化时跟随按钮重新定位，按钮滚出视口才收起
+    let raf = 0
+    const sync = () => {
+      if (raf) return
+      raf = requestAnimationFrame(() => {
+        raf = 0
+        const r = btnRef.current?.getBoundingClientRect()
+        if (!r) return
+        if (r.bottom < 0 || r.top > window.innerHeight) {
+          setOpen(false)
+          return
+        }
+        const next = calcPos(r)
+        setPos((prev) =>
+          prev && prev.top === next.top && prev.left === next.left && prev.width === next.width ? prev : next,
+        )
+      })
     }
+    const onScroll = (e: Event) => {
+      // 面板内部滚动不重新定位
+      if (panelRef.current?.contains(e.target as Node)) return
+      sync()
+    }
+
     document.addEventListener('pointerdown', onDown)
     document.addEventListener('keydown', onKey)
-    window.addEventListener('resize', onClose)
+    window.addEventListener('resize', sync)
     window.addEventListener('scroll', onScroll, true)
     return () => {
+      if (raf) cancelAnimationFrame(raf)
       document.removeEventListener('pointerdown', onDown)
       document.removeEventListener('keydown', onKey)
-      window.removeEventListener('resize', onClose)
+      window.removeEventListener('resize', sync)
       window.removeEventListener('scroll', onScroll, true)
     }
   }, [open])
@@ -153,7 +186,7 @@ export function FilterMenu({
             top: pos.top,
             left: pos.left,
             width: pos.width,
-            maxHeight: `calc(100dvh - ${pos.top}px - 16px)`,
+            maxHeight: `calc(100dvh - ${pos.top}px - ${PANEL_MARGIN}px)`,
           }}
         >
           {categories.length > 0 && (
@@ -180,12 +213,26 @@ export function FilterMenu({
 
           <section className="mt-4">
             <p className="mb-2 text-xs font-medium tracking-wide text-zinc-400">排序</p>
-            <ChipGroup
-              options={sortOptions}
-              value={[sort]}
-              multiple={false}
-              onToggle={(v) => onSortChange(v)}
-            />
+            <div className="flex flex-col gap-1">
+              {sortOptions.map((o) => {
+                const sel = o.value === sort
+                return (
+                  <button
+                    key={o.value}
+                    type="button"
+                    aria-pressed={sel}
+                    onClick={() => onSortChange(o.value)}
+                    className={clsx(
+                      'flex w-full items-center justify-between rounded-xl px-3 py-2.5 text-left text-sm transition',
+                      sel ? 'bg-pink-50 font-medium text-pink-600' : 'text-zinc-600 hover:bg-pink-50',
+                    )}
+                  >
+                    {o.label}
+                    {sel && <Check className="h-4 w-4 shrink-0" strokeWidth={2.5} />}
+                  </button>
+                )
+              })}
+            </div>
           </section>
 
           <div className="mt-4 flex items-center gap-2 border-t border-pink-100 pt-3">

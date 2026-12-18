@@ -48,6 +48,18 @@ const START_INERTIA_VELOCITY = 0.008
 const MAX_INERTIA_VELOCITY = 0.15
 const VELOCITY_SMOOTH = 0.25
 
+/** 是否处于省流量 / 弱网环境：降低预加载范围，且不做全量后台预加载 */
+function isDataSaver(): boolean {
+  if (typeof navigator === 'undefined') return false
+  const conn = (navigator as Navigator & { connection?: { saveData?: boolean; effectiveType?: string } }).connection
+  if (!conn) return false
+  return Boolean(conn.saveData) || conn.effectiveType === 'slow-2g' || conn.effectiveType === '2g'
+}
+
+function preloadRadius(): number {
+  return isDataSaver() ? 2 : PRELOAD_RADIUS
+}
+
 function mod(n: number, m: number): number {
   return ((n % m) + m) % m
 }
@@ -328,7 +340,7 @@ export function Character360Viewer({
             () => {
               if (gen !== genRef.current) return
               if (loadedRef.current.has(index) || loadingRef.current.has(index) || queueRef.current.includes(index)) return
-              const near = Math.abs(index - currentTarget()) <= PRELOAD_RADIUS + 2
+              const near = Math.abs(index - currentTarget()) <= preloadRadius() + 2
               if (index === 0 || near) queueRef.current.unshift(index)
               else queueRef.current.push(index)
               pump()
@@ -344,7 +356,7 @@ export function Character360Viewer({
   }
 
   const ensureNearby = (target: number) => {
-    enqueuePriority(priorityFrames(target, PRELOAD_RADIUS))
+    enqueuePriority(priorityFrames(target, preloadRadius()))
     pump()
   }
 
@@ -431,7 +443,7 @@ export function Character360Viewer({
     setIsDragging(false)
 
     // 第 0 帧最先加载，确保人物尽快出现；同时优先加载当前目标附近
-    enqueuePriority([0, ...priorityFrames(start, PRELOAD_RADIUS)])
+    enqueuePriority([0, ...priorityFrames(start, preloadRadius())])
     pump()
 
     return () => {
@@ -455,7 +467,11 @@ export function Character360Viewer({
 
   useEffect(() => {
     if (status !== 'ready') return
+    // 省流量 / 弱网环境不做全量后台预加载，只在拖动时按需加载附近帧
+    if (isDataSaver()) return
     const timer = window.setInterval(() => {
+      // 页面不可见时不占用流量
+      if (document.hidden) return
       // 拖动 / 惯性期间不抢占带宽，保证目标帧优先
       if (draggingRef.current || momentumRafRef.current != null) return
       const count = cfgRef.current.frameCount
@@ -631,7 +647,7 @@ export function Character360Viewer({
     }
     setStatus('loading')
     setDisplayedFrame(null)
-    enqueuePriority([0, ...priorityFrames(currentTarget(), PRELOAD_RADIUS)])
+    enqueuePriority([0, ...priorityFrames(currentTarget(), preloadRadius())])
     pump()
   }
 

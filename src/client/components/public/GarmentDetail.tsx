@@ -4,6 +4,9 @@ import type { Garment } from '../../../shared/types'
 import { isSoldOut, statusLabel } from '../../../shared/types'
 import { formatPrice } from '../../lib/format'
 import { Carousel } from './Carousel'
+import { XiaohongshuIcon } from './XiaohongshuIcon'
+
+const XIAOHONGSHU_PROFILE_URL = 'https://www.xiaohongshu.com/user/profile/5b94cb75186904000124051b'
 
 function Description({ text }: { text: string }) {
   const [expanded, setExpanded] = useState(false)
@@ -131,6 +134,17 @@ export function GarmentDetail({
 
         {garment.description && <Description text={garment.description} />}
       </div>
+
+      {/* 通栏购买按钮：左右保留 p-2 间距，hover 填充红色 */}
+      <a
+        href={XIAOHONGSHU_PROFILE_URL}
+        target="_blank"
+        rel="noopener noreferrer"
+        className="mt-4 flex h-11 items-center justify-center gap-2 rounded-full border border-[#ff2442] bg-transparent px-2 text-sm font-medium text-[#ff2442] transition hover:bg-[#ff2442] hover:text-white"
+      >
+        <XiaohongshuIcon className="h-8 w-auto" />
+        去小红书买
+      </a>
     </div>
   )
 }

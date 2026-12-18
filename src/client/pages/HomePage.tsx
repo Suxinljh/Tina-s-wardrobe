@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState, type TouchEvent as ReactTouchEvent } from 'react'
 import { ChevronDown, ChevronUp, X } from 'lucide-react'
 import clsx from 'clsx'
 import { ApiError, apiGet, mediaUrl } from '../lib/api'
@@ -7,6 +7,7 @@ import type { Garment, PublicSession, PublicSite } from '../../shared/types'
 import { isSoldOut, statusLabel, SOLD_OUT_WATERMARK_URL } from '../../shared/types'
 import { Character360Viewer } from '../components/public/Character360Viewer'
 import { Dropdown } from '../components/public/Dropdown'
+import { XiaohongshuIcon } from '../components/public/XiaohongshuIcon'
 import { FilterMenu } from '../components/public/FilterMenu'
 import { GarmentDetail } from '../components/public/GarmentDetail'
 import { TurnstileGate } from '../components/public/TurnstileGate'
@@ -14,6 +15,7 @@ import { ToastView, useToast } from '../components/ui/Toast'
 
 const TINA_360_BASE_URL = '/media/tina/360-v1'
 const TINA_360_FRAME_COUNT = 120
+const FIG_CONTROLS_KEY = 'tina-wardrobe:fig-controls-visible'
 
 function TinaSpeechBubble({ messages }: { messages: string[] }) {
   const [index, setIndex] = useState(0)
@@ -72,6 +74,18 @@ function GarmentCard({
   const cover = garment.images[0]
   const off = garment.status !== 'on_sale'
   const soldOut = isSoldOut(garment.status)
+  const [loaded, setLoaded] = useState(false)
+  const imgRef = useRef<HTMLImageElement>(null)
+
+  useEffect(() => {
+    setLoaded(false)
+  }, [cover?.id])
+
+  useEffect(() => {
+    const img = imgRef.current
+    if (img?.complete && img.naturalWidth > 0) setLoaded(true)
+  }, [cover?.id])
+
   return (
     <button
       type="button"
@@ -86,13 +100,15 @@ function GarmentCard({
     >
       {cover ? (
         <img
+          ref={imgRef}
           src={mediaUrl(cover.id, true)}
           alt={garment.name}
           loading="lazy"
           draggable={false}
+          onLoad={() => setLoaded(true)}
           className={clsx(
             'h-full w-full object-cover transition duration-300',
-            off ? 'opacity-55 grayscale' : 'group-hover:scale-[1.02]',
+            !loaded ? 'opacity-0' : off ? 'opacity-55 grayscale' : 'opacity-100 group-hover:scale-[1.02]',
           )}
         />
       ) : (
@@ -119,24 +135,82 @@ function GarmentCard({
   )
 }
 
-function XiaohongshuIcon({ className }: { className?: string }) {
+function HomeSkeleton() {
+  // 固定与常见商品封面一致的竖图比例，减少数据加载完成后的布局跳动
   return (
-    <svg className={className} viewBox="0 0 1024 1024" xmlns="http://www.w3.org/2000/svg" fill="currentColor" aria-hidden="true">
-      <path d="M95.83746 426.890159H25.742222c6.095238 91.550476-16.253968 160.954921-16.253968 160.95492l37.587302 68.957461c49.777778-21.333333 48.761905-229.912381 48.761904-229.912381zM323.433651 426.890159h-70.135873s-1.015873 208.579048 48.802539 229.912381l37.587302-68.957461s-22.349206-69.404444-16.253968-160.95492zM140.048254 636.647619h-44.210794c0 51.728254 43.68254 56.279365 43.68254 56.279365h22.349206c44.860952 0 46.730159-51.36254 46.730159-51.36254v-306.265396h-68.551111v301.348571zM375.893333 489.955556h45.673651l-34.824127 71.233015s-20.31746 40.025397 12.190476 41.36635h75.865397l30.313651-55.100953h-37.871746c-4.835556 0-7.964444-5.12-5.770159-9.427301l56.685714-111.136508h-65.706666l-3.900953 7.964444h-4.347936c-4.835556 0-7.964444-5.12-5.770159-9.427301l47.217778-90.128254h-65.706667l-56.23873 113.290158s-20.31746 40.025397 12.190476 41.36635zM385.889524 624.782222s-8.370794 0.772063-13.978413-4.835555l-34.011428 65.625396s5.566984 7.639365 17.026031 7.639366h84.317461l36.043174-68.429207h-89.396825z" />
-      <path d="M640.75581 426.890159h43.312761v-69.892064h-155.103492v69.892064h44.048254v200.086349h-65.015873l-32.711111 65.950476h231.172064v-65.950476h-65.702603z" />
-      <path d="M840.553651 425.142857h24.096508a10.40254 10.40254 0 0 1 10.402539 10.443175v42.829206h-34.499047v-53.272381z m110.896762 53.272381h-7.964445v-45.186032c0-42.300952-34.255238-76.596825-76.515555-76.596825h-26.412699v-21.333333h-67.047619v21.333333h-42.097778v68.510476h42.097778v53.272381h-67.047619v68.510476h67.047619v146.00127h67.047619v-146.00127h92.281905a16.457143 16.457143 0 0 1 16.416508 16.457143v71.964445h-63.959365c0 31.817143 25.76254 57.579683 57.539048 57.579682h17.310476c31.776508 0 57.539048-25.76254 57.539047-57.579682v-90.615873c-0.004063-36.612063-29.663492-66.31619-66.23492-66.316191z" />
-      <path d="M1016.665397 390.23746c0-18.326349-14.872381-33.239365-33.19873-33.239365s-33.19873 14.913016-33.19873 33.239365v33.239365h33.19873c18.326349 0 33.19873-14.872381 33.19873-33.239365z" />
-    </svg>
+    <div className="mt-2 columns-2 gap-4 md:mt-3 md:columns-3 xl:columns-4 2xl:columns-5">
+      {Array.from({ length: 8 }).map((_, i) => (
+        <div key={i} className="mb-4 aspect-[3/4] break-inside-avoid rounded-3xl bg-pink-100" />
+      ))}
+    </div>
   )
 }
 
-function HomeSkeleton() {
-  const heights = ['aspect-[3/4]', 'aspect-[4/5]', 'aspect-square', 'aspect-[3/4]', 'aspect-[4/5]', 'aspect-[5/6]', 'aspect-square', 'aspect-[3/4]']
+/** 移动端衣物详情底部弹层：支持下拉手势关闭 */
+function MobileDetailSheet({ garment, onClose }: { garment: Garment; onClose: () => void }) {
+  const sheetRef = useRef<HTMLDivElement>(null)
+  const dragRef = useRef<{ startY: number; dy: number; active: boolean } | null>(null)
+
+  const onTouchStart = (e: ReactTouchEvent<HTMLDivElement>) => {
+    const el = sheetRef.current
+    if (!el || el.scrollTop > 0) return
+    dragRef.current = { startY: e.touches[0].clientY, dy: 0, active: false }
+  }
+
+  const onTouchMove = (e: ReactTouchEvent<HTMLDivElement>) => {
+    const d = dragRef.current
+    const el = sheetRef.current
+    if (!d || !el) return
+    const dy = e.touches[0].clientY - d.startY
+    if (dy <= 0) {
+      if (d.active) {
+        d.active = false
+        d.dy = 0
+        el.style.transition = 'transform 0.18s ease-out'
+        el.style.transform = ''
+      }
+      return
+    }
+    if (!d.active && dy < 8) return
+    d.active = true
+    d.dy = dy
+    el.style.transition = 'none'
+    el.style.transform = `translateY(${dy}px)`
+  }
+
+  const finishTouch = () => {
+    const d = dragRef.current
+    const el = sheetRef.current
+    dragRef.current = null
+    if (!d || !el) return
+    if (d.active && d.dy > 90) {
+      onClose()
+      return
+    }
+    if (d.active) {
+      el.style.transition = 'transform 0.18s ease-out'
+      el.style.transform = ''
+    }
+  }
+
   return (
-    <div className="mt-8 columns-2 gap-4 md:columns-3 xl:columns-4 2xl:columns-5">
-      {heights.map((h, i) => (
-        <div key={i} className={clsx('mb-4 break-inside-avoid rounded-3xl bg-pink-100', h)} />
-      ))}
+    <div className="fixed inset-0 z-50 flex items-end" role="dialog" aria-modal="true" aria-label={garment.name}>
+      <button
+        type="button"
+        aria-label="关闭详情"
+        onClick={onClose}
+        className="animate-fade-in absolute inset-0 bg-zinc-900/20"
+      />
+      <div
+        ref={sheetRef}
+        onTouchStart={onTouchStart}
+        onTouchMove={onTouchMove}
+        onTouchEnd={finishTouch}
+        onTouchCancel={finishTouch}
+        className="animate-sheet-up relative max-h-[90vh] w-full overflow-y-auto overscroll-contain rounded-t-3xl bg-white p-2 pb-8"
+      >
+        <GarmentDetail garment={garment} onClose={onClose} />
+      </div>
     </div>
   )
 }
@@ -151,7 +225,21 @@ export default function HomePage() {
   const [sort, setSort] = useState<SortKey>('newest')
   const [selectedId, setSelectedId] = useState<number | null>(null)
   const [show360, setShow360] = useState(true)
-  const [figControlsVisible, setFigControlsVisible] = useState(true)
+  const [figControlsVisible, setFigControlsVisible] = useState<boolean>(() => {
+    try {
+      return localStorage.getItem(FIG_CONTROLS_KEY) !== '0'
+    } catch {
+      return true
+    }
+  })
+  const setFigControlsVisiblePersist = useCallback((visible: boolean) => {
+    setFigControlsVisible(visible)
+    try {
+      localStorage.setItem(FIG_CONTROLS_KEY, visible ? '1' : '0')
+    } catch {
+      /* 隐私模式等场景写入失败时忽略 */
+    }
+  }, [])
   const { toast, showToast } = useToast()
   const isDesktop = useMediaQuery('(min-width: 1024px)')
   const isMdUp = useMediaQuery('(min-width: 768px)')
@@ -223,17 +311,50 @@ export default function HomePage() {
     if (selectedId != null && site && !list.some((g) => g.id === selectedId)) setSelectedId(null)
   }, [list, selectedId, site])
 
-  // 移动端抽屉打开时锁定背景滚动
+  const sheetOpen = !isDesktop && selectedId != null
+
+  // 移动端抽屉打开时锁定背景滚动（fixed 方案兼容 iOS），关闭后恢复滚动位置
   useEffect(() => {
-    if (!isDesktop && selectedId != null) {
-      const prev = document.body.style.overflow
-      document.body.style.overflow = 'hidden'
-      return () => {
-        document.body.style.overflow = prev
-      }
+    if (!sheetOpen) return undefined
+    const scrollY = window.scrollY
+    const { style } = document.body
+    const prev = { position: style.position, top: style.top, left: style.left, right: style.right, width: style.width }
+    style.position = 'fixed'
+    style.top = `-${scrollY}px`
+    style.left = '0'
+    style.right = '0'
+    style.width = '100%'
+    return () => {
+      style.position = prev.position
+      style.top = prev.top
+      style.left = prev.left
+      style.right = prev.right
+      style.width = prev.width
+      window.scrollTo(0, scrollY)
     }
-    return undefined
-  }, [isDesktop, selectedId])
+  }, [sheetOpen])
+
+  // 移动端抽屉支持系统返回键 / Esc 关闭
+  useEffect(() => {
+    if (!sheetOpen) return undefined
+    const token = `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`
+    window.history.pushState({ ...(window.history.state as object | null), __tinaSheet: token }, '')
+    const onPop = () => setSelectedId(null)
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setSelectedId(null)
+    }
+    window.addEventListener('popstate', onPop)
+    window.addEventListener('keydown', onKey)
+    return () => {
+      window.removeEventListener('popstate', onPop)
+      window.removeEventListener('keydown', onKey)
+      // 非返回键关闭时回退掉自己压入的历史记录；延迟执行以避开 StrictMode 的重复挂载
+      window.setTimeout(() => {
+        const st = window.history.state as { __tinaSheet?: string } | null
+        if (st?.__tinaSheet === token) window.history.back()
+      }, 0)
+    }
+  }, [sheetOpen])
 
   const selected = useMemo(() => list.find((g) => g.id === selectedId) ?? null, [list, selectedId])
 
@@ -418,7 +539,7 @@ export default function HomePage() {
               dragPixelsPerFrame={6}
               autoRotate
               controlsVisible={figControlsVisible}
-              onControlsVisibleChange={setFigControlsVisible}
+              onControlsVisibleChange={setFigControlsVisiblePersist}
               alt="Tina Q 版人物"
             />
           </div>
@@ -436,17 +557,7 @@ export default function HomePage() {
       </div>
 
       {!isDesktop && selected && site && (
-        <div className="fixed inset-0 z-50 flex items-end">
-          <button
-            type="button"
-            aria-label="关闭详情"
-            onClick={() => setSelectedId(null)}
-            className="animate-fade-in absolute inset-0 bg-zinc-900/20"
-          />
-          <div className="animate-sheet-up relative max-h-[90vh] w-full overflow-y-auto rounded-t-3xl bg-white p-2 pb-8">
-            <GarmentDetail garment={selected} onClose={() => setSelectedId(null)} />
-          </div>
-        </div>
+        <MobileDetailSheet garment={selected} onClose={() => setSelectedId(null)} />
       )}
       <ToastView toast={toast} />
     </div>

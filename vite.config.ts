@@ -14,6 +14,8 @@ export default defineConfig({
     emptyOutDir: true,
   },
   server: {
+    // 监听所有网卡，方便同一局域网下的手机访问 http://<电脑局域网IP>:5173
+    host: true,
     proxy: {
       '/api': { target: WORKER_ORIGIN, changeOrigin: true },
       '/media': { target: WORKER_ORIGIN, changeOrigin: true },
