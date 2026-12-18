@@ -34,7 +34,7 @@ interface DragState {
 }
 
 type Pending =
-  | { kind: 'asset'; assetId: string; startX: number; startY: number; moved: boolean; meta: boolean }
+  | { kind: 'asset'; assetId: string; startX: number; startY: number; moved: boolean }
   | { kind: 'editImage'; assetId: string; index: number; startX: number; startY: number; moved: boolean }
   | { kind: 'marquee'; startX: number; startY: number; moved: boolean }
 
@@ -238,11 +238,9 @@ export function GalleryTab(props: GalleryTabProps) {
   const latest = useRef({ selected, editing, onAddAssetsToDraft, onReorderDraft, onRemoveDraftImage, toast })
   latest.current = { selected, editing, onAddAssetsToDraft, onReorderDraft, onRemoveDraftImage, toast }
 
-  const toggleSelect = useCallback((assetId: string, additive: boolean) => {
-    setSelected((prev) => {
-      if (additive) return prev.includes(assetId) ? prev.filter((x) => x !== assetId) : [...prev, assetId]
-      return prev.includes(assetId) ? prev.filter((x) => x !== assetId) : [assetId]
-    })
+  // 点击任意图片即多选切换（无需 Cmd/Ctrl，桌面与触屏一致）
+  const toggleSelect = useCallback((assetId: string) => {
+    setSelected((prev) => (prev.includes(assetId) ? prev.filter((x) => x !== assetId) : [...prev, assetId]))
   }, [])
 
   // 当前编辑衣服中已有的图片（控制拖拽/选择）
@@ -358,7 +356,7 @@ export function GalleryTab(props: GalleryTabProps) {
 
       if (p.kind === 'asset') {
         if (!p.moved) {
-          toggleSelect(p.assetId, p.meta)
+          toggleSelect(p.assetId)
           return
         }
         const d = dragRef.current
@@ -416,10 +414,10 @@ export function GalleryTab(props: GalleryTabProps) {
     if (e.shiftKey) return // 交给图集容器开启框选
     const isAdded = draftSet.has(assetId)
     if (e.pointerType !== 'mouse') {
-      // 触摸：点按多选
+      // 触摸：点按多选切换
       if (!isAdded) {
         e.stopPropagation()
-        toggleSelect(assetId, false)
+        toggleSelect(assetId)
       }
       return
     }
@@ -433,7 +431,6 @@ export function GalleryTab(props: GalleryTabProps) {
       startX: e.clientX,
       startY: e.clientY,
       moved: false,
-      meta: e.metaKey || e.ctrlKey,
     }
   }
 
@@ -507,7 +504,7 @@ export function GalleryTab(props: GalleryTabProps) {
                 </span>
               )}
               {draggingOut && <span className="text-xs text-pink-500">拖到图集即可移除</span>}
-              <span className="hidden text-xs text-zinc-400 lg:inline">空白处拖拽框选 · Shift 拖拽任意框选 · Cmd/Ctrl 点选多选</span>
+              <span className="hidden text-xs text-zinc-400 lg:inline">空白处拖拽框选 · Shift 拖拽任意框选 · 点击图片多选</span>
             </div>
             <div className="flex items-center gap-2">
               {editing && (
@@ -638,7 +635,7 @@ export function GalleryTab(props: GalleryTabProps) {
                 <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
                   <span className="text-sm font-medium text-zinc-800">{editing.isNew ? '新建衣服' : editing.name}</span>
                   <span className="hidden text-xs text-zinc-400 sm:inline">拖入图片 · 拖拽排序 · 拖回图集移除 · 首张为封面</span>
-                  <span className="text-xs text-pink-500 sm:hidden">点选照片后点「加入当前衣服」</span>
+                  <span className="text-xs text-pink-500 sm:hidden">点选多张照片后点「加入当前衣服」</span>
                 </div>
                 <div className="flex items-center gap-2">
                   <button
