@@ -72,7 +72,7 @@ export function Dropdown({
         aria-label={ariaLabel}
         className={clsx(
           'flex items-center gap-1.5 rounded-full py-2 pl-4 pr-3 text-sm outline-none transition focus-visible:ring-2 focus-visible:ring-pink-300',
-          active ? 'bg-pink-400 text-white hover:bg-pink-500' : 'bg-white text-zinc-700 hover:bg-pink-50',
+          active ? 'bg-pink-400 text-white hover:bg-pink-500' : 'bg-white/80 text-zinc-700 hover:bg-white',
         )}
       >
         <span>{text}</span>
