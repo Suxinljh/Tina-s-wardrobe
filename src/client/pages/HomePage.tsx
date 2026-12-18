@@ -1,12 +1,16 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
-import { ChevronDown, X } from 'lucide-react'
+import { ChevronDown, ChevronUp, X } from 'lucide-react'
 import clsx from 'clsx'
 import { ApiError, apiGet, mediaUrl } from '../lib/api'
 import { useMediaQuery } from '../hooks/useMediaQuery'
 import type { Garment, PublicSession, PublicSite } from '../../shared/types'
 import { statusLabel } from '../../shared/types'
+import { Character360Viewer } from '../components/public/Character360Viewer'
 import { GarmentDetail } from '../components/public/GarmentDetail'
 import { TurnstileGate } from '../components/public/TurnstileGate'
+
+const TINA_360_BASE_URL = '/media/tina/360-v1'
+const TINA_360_FRAME_COUNT = 120
 
 type SortKey = 'newest' | 'price_asc' | 'price_desc'
 
@@ -124,6 +128,7 @@ export default function HomePage() {
   const [selSeason, setSelSeason] = useState('')
   const [sort, setSort] = useState<SortKey>('newest')
   const [selectedId, setSelectedId] = useState<number | null>(null)
+  const [show360, setShow360] = useState(true)
   const isDesktop = useMediaQuery('(min-width: 1024px)')
 
   const loadSite = useCallback(async () => {
@@ -318,6 +323,41 @@ export default function HomePage() {
               )}
             </div>
           </>
+        )}
+      </div>
+
+      {/* 右下角 360° 预览 */}
+      <div className="fixed bottom-4 right-4 z-40">
+        {show360 ? (
+          <div className="relative w-[140px] sm:w-[176px] md:w-[208px]">
+            <button
+              type="button"
+              onClick={() => setShow360(false)}
+              aria-label="收起 360° 预览"
+              title="收起"
+              className="absolute right-2 top-2 z-10 grid h-7 w-7 place-items-center rounded-full bg-white/70 text-zinc-500 shadow-sm backdrop-blur-md transition hover:bg-white hover:text-pink-500"
+            >
+              <ChevronDown className="h-4 w-4" />
+            </button>
+            <Character360Viewer
+              baseUrl={TINA_360_BASE_URL}
+              frameCount={TINA_360_FRAME_COUNT}
+              initialFrame={0}
+              dragPixelsPerFrame={6}
+              autoRotate={false}
+              alt="Tina Q 版人物"
+            />
+          </div>
+        ) : (
+          <button
+            type="button"
+            onClick={() => setShow360(true)}
+            aria-label="展开 360° 预览"
+            title="展开 360° 预览"
+            className="grid h-10 w-10 place-items-center rounded-full bg-white/70 text-zinc-500 shadow-sm backdrop-blur-md transition hover:bg-white hover:text-pink-500"
+          >
+            <ChevronUp className="h-5 w-5" />
+          </button>
         )}
       </div>
 
