@@ -310,7 +310,7 @@ export default function HomePage() {
                   href="https://www.xiaohongshu.com/chat?openUid=5b94cb75186904000124051b"
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="flex items-center gap-1.5 rounded-full bg-[#ff2442] px-4 py-2 text-sm text-white transition hover:bg-[#e01f3b]"
+                  className="flex items-center gap-1.5 rounded-full bg-[#ff2442] px-4 py-0.5 text-sm text-white transition hover:bg-[#e01f3b]"
                 >
                   <XiaohongshuIcon className="h-8 w-auto" />
                   去小红书买
