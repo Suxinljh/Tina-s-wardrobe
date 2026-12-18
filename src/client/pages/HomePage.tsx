@@ -7,6 +7,7 @@ import type { Garment, PublicSession, PublicSite } from '../../shared/types'
 import { isSoldOut, statusLabel, SOLD_OUT_WATERMARK_URL } from '../../shared/types'
 import { Character360Viewer } from '../components/public/Character360Viewer'
 import { Dropdown } from '../components/public/Dropdown'
+import { FilterMenu } from '../components/public/FilterMenu'
 import { GarmentDetail } from '../components/public/GarmentDetail'
 import { TurnstileGate } from '../components/public/TurnstileGate'
 import { ToastView, useToast } from '../components/ui/Toast'
@@ -152,6 +153,7 @@ export default function HomePage() {
   const [show360, setShow360] = useState(true)
   const { toast, showToast } = useToast()
   const isDesktop = useMediaQuery('(min-width: 1024px)')
+  const isMdUp = useMediaQuery('(min-width: 768px)')
 
   const chatMessages = useMemo(
     () => (site?.settings.messages ?? []).filter((m) => m.enabled && m.text.trim()).map((m) => m.text),
@@ -266,42 +268,59 @@ export default function HomePage() {
           {site && (
             <>
               <div className="flex flex-wrap items-center gap-2">
-                {categories.length > 0 && (
-                  <Dropdown
-                    ariaLabel="分类"
-                    allLabel="全部分类"
-                    options={categories.map((c) => ({ value: c, label: c }))}
-                    value={selCats}
-                    onChange={setSelCats}
-                    multiple
+                {isMdUp ? (
+                  <>
+                    {categories.length > 0 && (
+                      <Dropdown
+                        ariaLabel="分类"
+                        allLabel="全部分类"
+                        options={categories.map((c) => ({ value: c, label: c }))}
+                        value={selCats}
+                        onChange={setSelCats}
+                        multiple
+                      />
+                    )}
+                    {seasons.length > 0 && (
+                      <Dropdown
+                        ariaLabel="季节"
+                        allLabel="全部季节"
+                        options={seasons.map((s) => ({ value: s, label: s }))}
+                        value={selSeasons}
+                        onChange={setSelSeasons}
+                        multiple
+                      />
+                    )}
+                    <Dropdown
+                      ariaLabel="排序方式"
+                      allLabel="最新添加"
+                      options={SORT_OPTIONS.map((o) => ({ value: o.value, label: o.label }))}
+                      value={[sort]}
+                      onChange={(next) => setSort((next[0] as SortKey) ?? 'newest')}
+                    />
+                    {hasFilter && (
+                      <button
+                        type="button"
+                        onClick={clearFilters}
+                        className="flex w-fit items-center gap-1 px-1 text-sm text-pink-500 hover:text-pink-600"
+                      >
+                        <X className="h-3.5 w-3.5" />
+                        清空筛选
+                      </button>
+                    )}
+                  </>
+                ) : (
+                  <FilterMenu
+                    categories={categories.map((c) => ({ value: c, label: c }))}
+                    seasons={seasons.map((s) => ({ value: s, label: s }))}
+                    selCats={selCats}
+                    selSeasons={selSeasons}
+                    sort={sort}
+                    sortOptions={SORT_OPTIONS}
+                    onCatsChange={setSelCats}
+                    onSeasonsChange={setSelSeasons}
+                    onSortChange={(next) => setSort((next as SortKey) ?? 'newest')}
+                    onClear={clearFilters}
                   />
-                )}
-                {seasons.length > 0 && (
-                  <Dropdown
-                    ariaLabel="季节"
-                    allLabel="全部季节"
-                    options={seasons.map((s) => ({ value: s, label: s }))}
-                    value={selSeasons}
-                    onChange={setSelSeasons}
-                    multiple
-                  />
-                )}
-                <Dropdown
-                  ariaLabel="排序方式"
-                  allLabel="最新添加"
-                  options={SORT_OPTIONS.map((o) => ({ value: o.value, label: o.label }))}
-                  value={[sort]}
-                  onChange={(next) => setSort((next[0] as SortKey) ?? 'newest')}
-                />
-                {hasFilter && (
-                  <button
-                    type="button"
-                    onClick={clearFilters}
-                    className="flex w-fit items-center gap-1 px-1 text-sm text-pink-500 hover:text-pink-600"
-                  >
-                    <X className="h-3.5 w-3.5" />
-                    清空筛选
-                  </button>
                 )}
               </div>
               <div className="ml-auto flex items-center gap-3 md:gap-4">
