@@ -459,12 +459,12 @@ export function GalleryTab(props: GalleryTabProps) {
   const draggingOut = draggingEditImage && drag?.over === 'gallery'
 
   return (
-    <div className="flex flex-col gap-4 lg:flex-row lg:items-start">
-      <div className="flex min-w-0 flex-1 flex-col gap-4">
+    <div className="flex flex-col gap-4 lg:flex-row lg:items-stretch">
+      <div className="no-scrollbar flex min-w-0 flex-1 flex-col gap-4 lg:h-[calc(100vh-190px)] lg:overflow-y-auto">
         {/* 图集区 */}
         <section
           className={clsx(
-            'rounded-3xl bg-white p-4 transition md:p-5',
+            'flex min-h-0 flex-1 flex-col rounded-3xl bg-white p-4 transition md:p-5',
             draggingOut && 'ring-4 ring-pink-300',
             fileOver && 'ring-4 ring-pink-300',
           )}
@@ -536,7 +536,7 @@ export function GalleryTab(props: GalleryTabProps) {
             ref={galleryRef}
             data-drop="gallery"
             onPointerDown={onGalleryPointerDown}
-            className="no-scrollbar mt-3 max-h-[46vh] select-none overflow-y-auto pb-1 pr-1"
+            className="no-scrollbar mt-3 min-h-0 max-h-[46vh] flex-1 select-none overflow-y-auto pb-1 pr-1 lg:max-h-none"
           >
             {assets.length === 0 ? (
               <div className="flex min-h-[220px] flex-col items-center justify-center gap-3 rounded-3xl bg-pink-50 text-center">
@@ -613,7 +613,7 @@ export function GalleryTab(props: GalleryTabProps) {
         <section
           data-drop="edit"
           className={clsx(
-            'rounded-3xl p-4 transition md:p-5',
+            'shrink-0 rounded-3xl p-4 transition md:p-5',
             editing ? 'bg-white' : 'bg-pink-100/60',
             editing && draggingAssets && 'bg-pink-50 ring-4 ring-pink-300',
           )}
@@ -721,8 +721,8 @@ export function GalleryTab(props: GalleryTabProps) {
       </div>
 
       {/* 右侧衣服列表 */}
-      <aside className="flex flex-col gap-3 lg:sticky lg:top-4 lg:w-[300px] lg:shrink-0 xl:w-[330px]">
-        <div className="no-scrollbar max-h-[52vh] overflow-y-auto rounded-3xl bg-white p-3 lg:max-h-[calc(100vh-190px)]">
+      <aside className="flex flex-col gap-3 lg:sticky lg:top-4 lg:h-[calc(100vh-190px)] lg:w-[300px] lg:shrink-0 xl:w-[330px]">
+        <div className="no-scrollbar max-h-[52vh] min-h-0 flex-1 overflow-y-auto rounded-3xl bg-white p-3 lg:max-h-none">
           {garments.length === 0 && !editing?.isNew ? (
             <p className="px-4 py-10 text-center text-sm text-zinc-400">还没有衣服，点下方「新增」开始</p>
           ) : (
@@ -802,7 +802,7 @@ export function GalleryTab(props: GalleryTabProps) {
         <button
           type="button"
           onClick={onRequestNew}
-          className="pointer-events-auto flex items-center gap-2 rounded-full bg-white/90 px-7 py-3 text-base font-medium text-zinc-700 shadow-lg shadow-pink-300/40 ring-1 ring-pink-100 backdrop-blur-md transition hover:bg-pink-100 hover:text-pink-600"
+          className="pointer-events-auto flex items-center gap-2 rounded-full bg-pink-50/90 px-7 py-3 text-base font-medium text-zinc-700 ring-1 ring-pink-100 backdrop-blur-md transition hover:bg-pink-100 hover:text-pink-600"
         >
           <Plus className="h-5 w-5" />
           新增
