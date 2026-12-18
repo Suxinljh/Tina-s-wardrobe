@@ -110,7 +110,7 @@ export function GarmentDetail({
   const hasAttrs = garment.categories.length > 0 || garment.seasons.length > 0 || !!garment.size
 
   return (
-    <div>
+    <div className="group">
       <div className="relative">
         <Carousel images={garment.images} alt={garment.name} />
         {onClose && (
@@ -118,7 +118,7 @@ export function GarmentDetail({
             type="button"
             onClick={onClose}
             aria-label="关闭"
-            className="absolute right-3 top-3 grid h-9 w-9 place-items-center rounded-full bg-white/90 text-zinc-600 transition hover:bg-white hover:text-pink-500"
+            className="absolute right-3 top-3 grid h-9 w-9 place-items-center rounded-full bg-white/60 text-zinc-600 opacity-0 backdrop-blur-md transition hover:bg-white/80 hover:text-pink-500 group-hover:opacity-100 focus-visible:opacity-100 [@media(hover:none)]:opacity-100"
           >
             <X className="h-5 w-5" />
           </button>

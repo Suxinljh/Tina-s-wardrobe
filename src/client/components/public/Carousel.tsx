@@ -114,7 +114,7 @@ export function Carousel({ images, alt }: { images: ImageRef[]; alt: string }) {
                 go(-1)
                 bump()
               }}
-              className="absolute left-2.5 top-1/2 grid h-9 w-9 -translate-y-1/2 place-items-center rounded-full bg-white/85 text-zinc-600 transition hover:bg-white hover:text-pink-500"
+              className="absolute left-2.5 top-1/2 grid h-9 w-9 -translate-y-1/2 place-items-center rounded-full bg-white/60 text-zinc-600 opacity-0 backdrop-blur-md transition hover:bg-white/80 hover:text-pink-500 group-hover:opacity-100 focus-visible:opacity-100 [@media(hover:none)]:opacity-100"
             >
               <ChevronLeft className="h-5 w-5" />
             </button>
@@ -125,7 +125,7 @@ export function Carousel({ images, alt }: { images: ImageRef[]; alt: string }) {
                 go(1)
                 bump()
               }}
-              className="absolute right-2.5 top-1/2 grid h-9 w-9 -translate-y-1/2 place-items-center rounded-full bg-white/85 text-zinc-600 transition hover:bg-white hover:text-pink-500"
+              className="absolute right-2.5 top-1/2 grid h-9 w-9 -translate-y-1/2 place-items-center rounded-full bg-white/60 text-zinc-600 opacity-0 backdrop-blur-md transition hover:bg-white/80 hover:text-pink-500 group-hover:opacity-100 focus-visible:opacity-100 [@media(hover:none)]:opacity-100"
             >
               <ChevronRight className="h-5 w-5" />
             </button>
