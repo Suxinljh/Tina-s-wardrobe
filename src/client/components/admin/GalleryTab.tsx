@@ -112,7 +112,8 @@ function DraftInfoEditor({
 
   return (
     <div className="mt-4 border-t border-pink-50 pt-4">
-      <div className="grid gap-3 md:grid-cols-2">
+      {/* 第一行：名称、价格、备注、描述 */}
+      <div className="grid gap-3 md:grid-cols-4">
         <label className="block">
           <span className="text-xs text-zinc-500">
             名称 <span className="text-pink-400">*</span>
@@ -135,7 +136,19 @@ function DraftInfoEditor({
             className={fieldCls + ' mt-1.5'}
           />
         </label>
-        <label className="block md:col-span-2">
+        <label className="block">
+          <span className="text-xs text-zinc-500">
+            备注 <span className="text-[11px] text-zinc-400">仅自己可见</span>
+          </span>
+          <textarea
+            value={draft.note}
+            onChange={(e) => onUpdate({ note: e.target.value })}
+            rows={2}
+            placeholder="入手渠道、尺码感受…"
+            className={fieldCls + ' mt-1.5 resize-y'}
+          />
+        </label>
+        <label className="block">
           <span className="text-xs text-zinc-500">描述</span>
           <textarea
             value={draft.description}
@@ -145,7 +158,11 @@ function DraftInfoEditor({
             className={fieldCls + ' mt-1.5 resize-y'}
           />
         </label>
-        <div className="md:col-span-2">
+      </div>
+
+      {/* 第二行：分类、季节、尺码 */}
+      <div className="mt-3 grid gap-3 md:grid-cols-3">
+        <div>
           <p className="text-xs text-zinc-500">分类</p>
           <div className="mt-1.5 flex flex-wrap gap-2">
             {categoryOptions.map((opt) => (
@@ -175,18 +192,6 @@ function DraftInfoEditor({
             ))}
           </div>
         </div>
-        <label className="block md:col-span-2">
-          <span className="text-xs text-zinc-500">
-            备注 <span className="text-[11px] text-zinc-400">仅自己可见，不在前台展示</span>
-          </span>
-          <textarea
-            value={draft.note}
-            onChange={(e) => onUpdate({ note: e.target.value })}
-            rows={2}
-            placeholder="入手渠道、尺码感受、瑕疵说明…"
-            className={fieldCls + ' mt-1.5 resize-y'}
-          />
-        </label>
       </div>
     </div>
   )
