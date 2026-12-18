@@ -1,7 +1,7 @@
 import { useLayoutEffect, useRef, useState } from 'react'
 import { X } from 'lucide-react'
 import type { Garment, Settings, TinaProfile } from '../../../shared/types'
-import { statusLabel } from '../../../shared/types'
+import { isSoldOut, statusLabel } from '../../../shared/types'
 import { formatPrice } from '../../lib/format'
 import { Carousel } from './Carousel'
 
@@ -112,7 +112,7 @@ export function GarmentDetail({
   return (
     <div className="group">
       <div className="relative">
-        <Carousel images={garment.images} alt={garment.name} />
+        <Carousel images={garment.images} alt={garment.name} watermarked={isSoldOut(garment.status)} />
         {onClose && (
           <button
             type="button"

@@ -12,6 +12,14 @@ body {
   @apply bg-pink-50 font-sans text-zinc-800 antialiased;
 }
 
+/* 禁止拖拽、长按保存/复制页面中的图片 */
+img {
+  -webkit-user-drag: none;
+  -webkit-touch-callout: none;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
 .no-scrollbar::-webkit-scrollbar {
   display: none;
 }

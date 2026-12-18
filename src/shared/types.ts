@@ -12,6 +12,13 @@ export function statusLabel(status: GarmentStatus, short = false): string {
   return short ? opt.short : opt.label
 }
 
+/** 已卖出（含已发货）的衣物，图片上需要打「卖掉了」水印 */
+export function isSoldOut(status: GarmentStatus): boolean {
+  return status === 'sold' || status === 'shipped'
+}
+
+export const SOLD_OUT_WATERMARK_URL = '/sold-out.webp'
+
 export interface ImageRef {
   id: string
   width: number

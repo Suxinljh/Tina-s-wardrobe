@@ -2,12 +2,21 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { ChevronLeft, ChevronRight } from 'lucide-react'
 import clsx from 'clsx'
 import type { ImageRef } from '../../../shared/types'
+import { SOLD_OUT_WATERMARK_URL } from '../../../shared/types'
 import { mediaUrl } from '../../lib/api'
 
 const INTERVAL_MS = 4000
 const COOLDOWN_MS = 3500
 
-export function Carousel({ images, alt }: { images: ImageRef[]; alt: string }) {
+export function Carousel({
+  images,
+  alt,
+  watermarked = false,
+}: {
+  images: ImageRef[]
+  alt: string
+  watermarked?: boolean
+}) {
   const count = images.length
   const [index, setIndex] = useState(0)
   const [hovering, setHovering] = useState(false)
@@ -104,6 +113,16 @@ export function Carousel({ images, alt }: { images: ImageRef[]; alt: string }) {
             />
           ))}
         </div>
+
+        {watermarked && (
+          <img
+            src={SOLD_OUT_WATERMARK_URL}
+            alt=""
+            aria-hidden="true"
+            draggable={false}
+            className="pointer-events-none absolute inset-0 m-auto h-auto w-[78%] select-none object-contain"
+          />
+        )}
 
         {count > 1 && (
           <>

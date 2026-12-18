@@ -4,7 +4,7 @@ import clsx from 'clsx'
 import { ApiError, apiGet, mediaUrl } from '../lib/api'
 import { useMediaQuery } from '../hooks/useMediaQuery'
 import type { Garment, PublicSession, PublicSite } from '../../shared/types'
-import { statusLabel } from '../../shared/types'
+import { isSoldOut, statusLabel, SOLD_OUT_WATERMARK_URL } from '../../shared/types'
 import { Character360Viewer } from '../components/public/Character360Viewer'
 import { GarmentDetail } from '../components/public/GarmentDetail'
 import { TurnstileGate } from '../components/public/TurnstileGate'
@@ -39,6 +39,7 @@ function GarmentCard({
 }) {
   const cover = garment.images[0]
   const off = garment.status !== 'on_sale'
+  const soldOut = isSoldOut(garment.status)
   return (
     <button
       type="button"
@@ -65,10 +66,19 @@ function GarmentCard({
       ) : (
         <div className="flex h-full w-full items-center justify-center text-sm text-pink-300">暂无图片</div>
       )}
-      {off && (
+      {off && !soldOut && (
         <span className="absolute right-2.5 top-2.5 rounded-full bg-white/90 px-2.5 py-1 text-xs font-medium text-zinc-500">
           {statusLabel(garment.status, true)}
         </span>
+      )}
+      {soldOut && (
+        <img
+          src={SOLD_OUT_WATERMARK_URL}
+          alt=""
+          aria-hidden="true"
+          draggable={false}
+          className="pointer-events-none absolute inset-0 m-auto h-auto w-[88%] select-none object-contain"
+        />
       )}
     </button>
   )
