@@ -1,3 +1,5 @@
+export const XIAOHONGSHU_PROFILE_URL = 'https://www.xiaohongshu.com/user/profile/5b94cb75186904000124051b'
+
 export function XiaohongshuIcon({ className }: { className?: string }) {
   return (
     <svg className={className} viewBox="0 0 1024 1024" xmlns="http://www.w3.org/2000/svg" fill="currentColor" aria-hidden="true">

@@ -4,9 +4,7 @@ import type { Garment } from '../../../shared/types'
 import { isSoldOut, statusLabel } from '../../../shared/types'
 import { formatPrice } from '../../lib/format'
 import { Carousel } from './Carousel'
-import { XiaohongshuIcon } from './XiaohongshuIcon'
-
-const XIAOHONGSHU_PROFILE_URL = 'https://www.xiaohongshu.com/user/profile/5b94cb75186904000124051b'
+import { XiaohongshuIcon, XIAOHONGSHU_PROFILE_URL } from './XiaohongshuIcon'
 
 function Description({ text }: { text: string }) {
   const [expanded, setExpanded] = useState(false)

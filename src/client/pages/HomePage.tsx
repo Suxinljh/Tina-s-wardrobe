@@ -1,3 +1,4 @@
+import { Link } from 'react-router-dom'
 import { useCallback, useEffect, useMemo, useRef, useState, type TouchEvent as ReactTouchEvent } from 'react'
 import { ChevronDown, ChevronUp, X } from 'lucide-react'
 import clsx from 'clsx'
@@ -7,7 +8,7 @@ import type { Garment, PublicSession, PublicSite } from '../../shared/types'
 import { isSoldOut, statusLabel, SOLD_OUT_WATERMARK_URL } from '../../shared/types'
 import { Character360Viewer } from '../components/public/Character360Viewer'
 import { Dropdown } from '../components/public/Dropdown'
-import { XiaohongshuIcon } from '../components/public/XiaohongshuIcon'
+import { XiaohongshuIcon, XIAOHONGSHU_PROFILE_URL } from '../components/public/XiaohongshuIcon'
 import { FilterMenu } from '../components/public/FilterMenu'
 import { GarmentDetail } from '../components/public/GarmentDetail'
 import { TurnstileGate } from '../components/public/TurnstileGate'
@@ -370,9 +371,11 @@ export default function HomePage() {
     <div className="min-h-screen bg-pink-50">
       <div className="mx-auto max-w-[1600px] px-4 pb-24 md:px-8">
         <header className="sticky top-0 z-30 -mx-4 flex flex-wrap items-center gap-x-2 gap-y-3 bg-pink-50 px-4 pb-3 pt-6 md:-mx-8 md:gap-x-3 md:px-8 md:pt-9">
-          <h1 className="mr-1 font-sans text-[24px] leading-none tracking-wide text-zinc-900 md:mr-2">
-            Tina's <span className="text-pink-400">衣橱</span>
-          </h1>
+          {isMdUp && (
+            <h1 className="mr-1 font-sans text-[24px] leading-none tracking-wide text-zinc-900 md:mr-2">
+              Tina's <span className="text-pink-400">衣橱</span>
+            </h1>
+          )}
           {site && (
             <>
               <div className="flex flex-wrap items-center gap-2">
@@ -418,6 +421,11 @@ export default function HomePage() {
                   </>
                 ) : (
                   <FilterMenu
+                    heading={
+                      <>
+                        Tina's <span className="text-pink-400">衣橱</span>
+                      </>
+                    }
                     categories={categories.map((c) => ({ value: c, label: c }))}
                     seasons={seasons.map((s) => ({ value: s, label: s }))}
                     selCats={selCats}
@@ -433,8 +441,14 @@ export default function HomePage() {
               </div>
               <div className="ml-auto flex items-center gap-3 md:gap-4">
                 <p className="text-sm text-zinc-400">共 {list.length} 件</p>
+                <Link
+                  to="/about"
+                  className="flex h-8 items-center rounded-full bg-white/80 px-4 text-sm text-zinc-700 transition hover:bg-white"
+                >
+                  关于
+                </Link>
                 <a
-                  href="https://www.xiaohongshu.com/user/profile/5b94cb75186904000124051b"
+                  href={XIAOHONGSHU_PROFILE_URL}
                   target="_blank"
                   rel="noopener noreferrer"
                   aria-label="去小红书买"

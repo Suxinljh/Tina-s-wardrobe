@@ -4,6 +4,7 @@ import HomePage from './pages/HomePage'
 import AdminLoginPage from './pages/AdminLoginPage'
 import AdminPage from './pages/AdminPage'
 import TinaPage from './pages/TinaPage'
+import AboutPage from './pages/AboutPage'
 
 /** 全局拦截图片的右键保存、拖拽复制和复制选中内容 */
 function useImageProtection() {
@@ -42,6 +43,7 @@ export default function App() {
   return (
     <Routes>
       <Route path="/" element={<HomePage />} />
+      <Route path="/about" element={<AboutPage />} />
       <Route path="/360" element={<TinaPage />} />
       <Route path="/tina" element={<Navigate to="/360" replace />} />
       <Route path="/admin/login" element={<AdminLoginPage />} />

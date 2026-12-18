@@ -1,5 +1,5 @@
-import { useEffect, useLayoutEffect, useRef, useState } from 'react'
-import { Check, SlidersHorizontal, X } from 'lucide-react'
+import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
+import { Check, ChevronDown, SlidersHorizontal, X } from 'lucide-react'
 import clsx from 'clsx'
 import type { DropdownOption } from './Dropdown'
 
@@ -63,6 +63,7 @@ function calcPos(rect: DOMRect): PanelPos {
 
 /** 移动端合并筛选菜单：分类、季节、排序收进一个下拉面板 */
 export function FilterMenu({
+  heading,
   categories,
   seasons,
   selCats,
@@ -74,6 +75,8 @@ export function FilterMenu({
   onSortChange,
   onClear,
 }: {
+  /** 传入后由标题本身作为下拉触发器（移动端合并标题与筛选） */
+  heading?: ReactNode
   categories: DropdownOption[]
   seasons: DropdownOption[]
   selCats: string[]
@@ -161,20 +164,44 @@ export function FilterMenu({
 
   return (
     <div className="shrink-0">
-      <button
-        ref={btnRef}
-        type="button"
-        onClick={() => (open ? setOpen(false) : openPanel())}
-        aria-haspopup="dialog"
-        aria-expanded={open}
-        aria-label={hasFilter ? `筛选（已选 ${activeCount} 项）` : '筛选'}
-        className={clsx(
-          'grid h-8 w-8 place-items-center rounded-full outline-none transition focus-visible:ring-2 focus-visible:ring-pink-300',
-          hasFilter ? 'bg-pink-400 text-white hover:bg-pink-500' : 'bg-white/80 text-zinc-500 hover:bg-white',
-        )}
-      >
-        <SlidersHorizontal className="h-4 w-4" />
-      </button>
+      {heading ? (
+        <h1 className="font-sans text-[24px] leading-none tracking-wide text-zinc-900">
+          <button
+            ref={btnRef}
+            type="button"
+            onClick={() => (open ? setOpen(false) : openPanel())}
+            aria-haspopup="dialog"
+            aria-expanded={open}
+            aria-label={hasFilter ? `筛选（已选 ${activeCount} 项）` : '筛选'}
+            className="flex items-center gap-1.5 rounded-full outline-none transition focus-visible:ring-2 focus-visible:ring-pink-300"
+          >
+            {heading}
+            <ChevronDown
+              className={clsx(
+                'h-5 w-5 shrink-0 transition-transform duration-200',
+                open || hasFilter ? 'text-pink-400' : 'text-zinc-400',
+                open && 'rotate-180',
+              )}
+              strokeWidth={2}
+            />
+          </button>
+        </h1>
+      ) : (
+        <button
+          ref={btnRef}
+          type="button"
+          onClick={() => (open ? setOpen(false) : openPanel())}
+          aria-haspopup="dialog"
+          aria-expanded={open}
+          aria-label={hasFilter ? `筛选（已选 ${activeCount} 项）` : '筛选'}
+          className={clsx(
+            'grid h-8 w-8 place-items-center rounded-full outline-none transition focus-visible:ring-2 focus-visible:ring-pink-300',
+            hasFilter ? 'bg-pink-400 text-white hover:bg-pink-500' : 'bg-white/80 text-zinc-500 hover:bg-white',
+          )}
+        >
+          <SlidersHorizontal className="h-4 w-4" />
+        </button>
+      )}
 
       {open && pos && (
         <div
