@@ -29,6 +29,16 @@
   },
   "routes": [
     {
+      // 独立子域名，Worker 自定义域名（自动创建/接管 wardrobe.ljhsu.xin 的 DNS 记录）
+      "pattern": "wardrobe.ljhsu.xin",
+      "custom_domain": true
+    },
+    // 兼容旧地址 app.ljhsu.xin/wardrobe（含不带尾斜杠的情况），由 Worker 301 到新域名
+    {
+      "pattern": "app.ljhsu.xin/wardrobe",
+      "zone_name": "ljhsu.xin"
+    },
+    {
       "pattern": "app.ljhsu.xin/wardrobe/*",
       "zone_name": "ljhsu.xin"
     }

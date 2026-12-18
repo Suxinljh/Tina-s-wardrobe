@@ -162,6 +162,10 @@ async function getSettings(env: Env): Promise<Settings> {
   } catch {
     /* 同上 */
   }
+  // 兼容旧数据里以 /wardrobe/media/ 开头的头像地址
+  if (tina.avatarUrl?.startsWith('/wardrobe/media/')) {
+    tina = { ...tina, avatarUrl: tina.avatarUrl.replace('/wardrobe/media/', '/media/') }
+  }
   return { presets, tina }
 }
 
@@ -485,7 +489,8 @@ admin.put('/settings', async (c) => {
     if ('avatarUrl' in t) {
       const url = t.avatarUrl
       if (url === null || url === '') next.tina.avatarUrl = null
-      else if (typeof url === 'string' && url.startsWith('/wardrobe/media/')) next.tina.avatarUrl = url
+      else if (typeof url === 'string' && (url.startsWith('/media/') || url.startsWith('/wardrobe/media/')))
+        next.tina.avatarUrl = url.replace(/^\/wardrobe\/media\//, '/media/')
       else return c.json({ error: '头像地址不合法' }, 400)
     }
     if ('heightCm' in t) {
@@ -535,11 +540,13 @@ admin.post('/avatar', async (c) => {
     httpMetadata: { contentType: 'image/webp' },
   })
   // 清理旧头像文件
-  if (prevUrl && prevUrl.startsWith('/wardrobe/media/avatar-')) {
-    const prevName = prevUrl.slice('/wardrobe/media/'.length)
-    if (prevName !== name) await c.env.BUCKET.delete(`${c.env.MEDIA_PREFIX}${prevName}`).catch(() => undefined)
+  if (prevUrl) {
+    const prevName = prevUrl.replace(/^\/wardrobe\/media\//, '/media/').slice('/media/'.length)
+    if (prevName.startsWith('avatar-') && prevName !== name) {
+      await c.env.BUCKET.delete(`${c.env.MEDIA_PREFIX}${prevName}`).catch(() => undefined)
+    }
   }
-  return c.json({ url: `/wardrobe/media/${name}` })
+  return c.json({ url: `/media/${name}` })
 })
 
 api.route('/api/admin', admin)

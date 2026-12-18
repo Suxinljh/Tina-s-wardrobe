@@ -55,12 +55,12 @@
 
 相比上表的初始选型，实际实现做了以下调整，功能与体验保持一致：
 
-- **前端 + API**：采用 **Vite + React 19 SPA + Tailwind CSS 4**，API 用 **Hono** 运行在同一 **Cloudflare Worker**（`src/worker/`）中；Worker 同时托管静态资源、处理 `/wardrobe/api/*` 与 `/wardrobe/media/*`，无扩展名的 404 回退到 SPA。站点部署在子路径 `https://app.ljhsu.xin/wardrobe/`（Worker route `app.ljhsu.xin/wardrobe/*`，优先于 R2 自定义域名）。
+- **前端 + API**：采用 **Vite + React 19 SPA + Tailwind CSS 4**，API 用 **Hono** 运行在同一 **Cloudflare Worker**（`src/worker/`）中；Worker 同时托管静态资源、处理 `/api/*` 与 `/media/*`，无扩展名的 404 回退到 SPA。站点部署在独立子域名 `https://wardrobe.ljhsu.xin/`（Worker 自定义域名；旧地址 `app.ljhsu.xin/wardrobe` 由 Worker route 兜底并 301 跳转到新域名）。
 - **图片处理**：改为**浏览器端**完成（`exifr` 读 EXIF + `createImageBitmap` + Canvas 转 WebP：主图宽 ≤1200、缩略图宽 400），Worker 只做校验与写入 R2/DB，避免 Workers 免费套餐的 CPU 限制。WebP 转码后 EXIF 自动丢弃。
-- **对象存储**：复用已有 R2 bucket `app`，对象键前缀 `wardrobe/media/`（`<id>.webp`、`<id>_thumb.webp`、`avatar-<ts>.webp`），经 Worker `/wardrobe/media/*` 以 `immutable` 缓存头分发。
-- **登录态**：Cookie 名为 `tw_admin`（7 天）与 `tw_pass`（24 小时），`Path=/; HttpOnly; SameSite=Lax`，生产环境自动附带 `Secure`；`__Host-` 前缀不适用于子路径 `/wardrobe/` 部署，因此未使用。
+- **对象存储**：复用已有 R2 bucket `app`，对象键前缀 `wardrobe/media/`（`<id>.webp`、`<id>_thumb.webp`、`avatar-<ts>.webp`），经 Worker `/media/*` 以 `immutable` 缓存头分发。
+- **登录态**：Cookie 名为 `tw_admin`（7 天）与 `tw_pass`（24 小时），`Path=/; HttpOnly; SameSite=Lax`，生产环境自动附带 `Secure`；当前使用 `Path=/`，未启用 `__Host-` 前缀。
 - **密码哈希**：PBKDF2-SHA256，100000 次迭代，`pbkdf2$iter$salt$hash`，存于 Worker Secret（`ADMIN_PASSWORD_HASH`）。
-- **Turnstile**：生产已配置 `TURNSTILE_SITE_KEY`（`wrangler.jsonc` vars）与 `TURNSTILE_SECRET_KEY`（Worker Secret），managed 模式，允许域名 `app.ljhsu.xin` 与 `tinas-wardrobe.suxinljh.workers.dev`；本地 `.dev.vars` 不配置 Turnstile 时自动跳过验证。
+- **Turnstile**：生产已配置 `TURNSTILE_SITE_KEY`（`wrangler.jsonc` vars）与 `TURNSTILE_SECRET_KEY`（Worker Secret），managed 模式，允许域名 `wardrobe.ljhsu.xin`、`app.ljhsu.xin` 与 `tinas-wardrobe.suxinljh.workers.dev`；本地 `.dev.vars` 不配置 Turnstile 时自动跳过验证。
 - **拖拽**：使用原生 Pointer Events / HTML5 Drag 事件自实现（框选、多选、拖入编辑区、拖拽排序），未引入 `dnd-kit`。
 
 ---
