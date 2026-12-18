@@ -64,9 +64,17 @@ export interface TinaProfile {
   note: string
 }
 
+export interface TinaMessage {
+  id: string
+  text: string
+  enabled: boolean
+}
+
 export interface Settings {
   presets: Presets
   tina: TinaProfile
+  /** 360 人物旁轮播的对话消息，按数组顺序轮播 */
+  messages: TinaMessage[]
 }
 
 export interface AdminState {
@@ -97,4 +105,14 @@ export const DEFAULT_SETTINGS: Settings = {
     weightKg: null,
     note: '',
   },
+  messages: [
+    { id: 'msg-1', text: '👋 Hi，我是 Tina', enabled: true },
+    { id: 'msg-2', text: '看中哪件可以找我聊聊～', enabled: true },
+    { id: 'msg-3', text: '搬家出闲置 ing…', enabled: true },
+    { id: 'msg-4', text: '我 167cm、55kg，每件衣服尺码都有轻微差别～', enabled: true },
+    { id: 'msg-5', text: '全部实拍，所见即所得', enabled: true },
+    { id: 'msg-6', text: '衣服都整理干净、包装好啦', enabled: true },
+    { id: 'msg-7', text: '喜欢哪件都可以来问我～', enabled: true },
+    { id: 'msg-8', text: '有问题随时找我，我都在哦', enabled: true },
+  ],
 }

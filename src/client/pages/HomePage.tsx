@@ -14,30 +14,29 @@ import { ToastView, useToast } from '../components/ui/Toast'
 const TINA_360_BASE_URL = '/media/tina/360-v1'
 const TINA_360_FRAME_COUNT = 120
 
-const TINA_MESSAGES = [
-  '👋 Hi，我是 Tina',
-  '看中哪件可以找我聊聊～',
-  '搬家出闲置 ing…',
-  '我 167cm、55kg，每件衣服尺码都有轻微差别～',
-  '全部实拍，所见即所得',
-  '衣服都整理干净、包装好啦',
-  '喜欢哪件都可以来问我～',
-  '有问题随时找我，我都在哦',
-]
-
-function TinaSpeechBubble() {
+function TinaSpeechBubble({ messages }: { messages: string[] }) {
   const [index, setIndex] = useState(0)
+  const count = messages.length
+
   useEffect(() => {
-    const timer = window.setInterval(() => setIndex((i) => (i + 1) % TINA_MESSAGES.length), 4200)
+    setIndex(0)
+  }, [count])
+
+  useEffect(() => {
+    if (count <= 1) return
+    const timer = window.setInterval(() => setIndex((i) => (i + 1) % count), 4200)
     return () => window.clearInterval(timer)
-  }, [])
+  }, [count])
+
+  if (count === 0) return null
+  const current = messages[index % count]
   return (
     <div className="pointer-events-none absolute bottom-full right-0 mb-2 w-max max-w-[240px]">
       <div
-        key={index}
+        key={`${index}-${current}`}
         className="animate-bubble-in relative rounded-2xl bg-white/95 px-3.5 py-2 text-xs leading-relaxed text-zinc-600 shadow-md shadow-pink-200/50 ring-1 ring-pink-100 backdrop-blur-md"
       >
-        {TINA_MESSAGES[index]}
+        {current}
         <span className="absolute -bottom-[5px] right-6 h-2.5 w-2.5 rotate-45 rounded-[2px] bg-white/95" />
       </div>
     </div>
@@ -142,6 +141,11 @@ export default function HomePage() {
   const [show360, setShow360] = useState(true)
   const { toast, showToast } = useToast()
   const isDesktop = useMediaQuery('(min-width: 1024px)')
+
+  const chatMessages = useMemo(
+    () => (site?.settings.messages ?? []).filter((m) => m.enabled && m.text.trim()).map((m) => m.text),
+    [site],
+  )
 
   const onSelectGarment = useCallback(
     (garment: Garment) => {
@@ -352,7 +356,7 @@ export default function HomePage() {
       <div className="fixed bottom-4 right-4 z-40">
         {show360 ? (
           <div className="group/card relative w-[140px] sm:w-[176px] md:w-[208px]">
-            <TinaSpeechBubble />
+            <TinaSpeechBubble messages={chatMessages} />
             <button
               type="button"
               onClick={() => setShow360(false)}

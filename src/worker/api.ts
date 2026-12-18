@@ -21,6 +21,7 @@ import {
   type ImageRef,
   type Presets,
   type Settings,
+  type TinaMessage,
   type TinaProfile,
 } from '../shared/types'
 
@@ -50,6 +51,24 @@ function cleanStringArray(input: unknown, maxItems = 30, maxLen = 30): string[] 
     const s = item.trim().slice(0, maxLen)
     if (s && !out.includes(s)) out.push(s)
     if (out.length >= maxItems) break
+  }
+  return out
+}
+
+function cleanMessages(input: unknown): TinaMessage[] | null {
+  if (!Array.isArray(input)) return null
+  const out: TinaMessage[] = []
+  for (const item of input) {
+    if (!item || typeof item !== 'object') continue
+    const raw = item as Record<string, unknown>
+    const text = typeof raw.text === 'string' ? raw.text.trim().slice(0, 120) : ''
+    if (!text) continue
+    const id =
+      typeof raw.id === 'string' && raw.id.trim()
+        ? raw.id.trim().slice(0, 64)
+        : `msg-${Date.now()}-${out.length}`
+    out.push({ id, text, enabled: raw.enabled !== false })
+    if (out.length >= 30) break
   }
   return out
 }
@@ -152,6 +171,7 @@ async function getSettings(env: Env): Promise<Settings> {
   const map = new Map(res.results.map((r) => [r.key, r.value]))
   let presets: Presets = DEFAULT_SETTINGS.presets
   let tina: TinaProfile = DEFAULT_SETTINGS.tina
+  let messages: TinaMessage[] = DEFAULT_SETTINGS.messages
   try {
     if (map.has('presets')) presets = { ...DEFAULT_SETTINGS.presets, ...(JSON.parse(map.get('presets')!) as Partial<Presets>) }
   } catch {
@@ -162,11 +182,16 @@ async function getSettings(env: Env): Promise<Settings> {
   } catch {
     /* 同上 */
   }
+  try {
+    if (map.has('messages')) messages = cleanMessages(JSON.parse(map.get('messages')!)) ?? DEFAULT_SETTINGS.messages
+  } catch {
+    /* 同上 */
+  }
   // 兼容旧数据里以 /wardrobe/media/ 开头的头像地址
   if (tina.avatarUrl?.startsWith('/wardrobe/media/')) {
     tina = { ...tina, avatarUrl: tina.avatarUrl.replace('/wardrobe/media/', '/media/') }
   }
-  return { presets, tina }
+  return { presets, tina, messages }
 }
 
 function sessionSecret(env: Env): string {
@@ -470,10 +495,20 @@ admin.delete('/garments/:id', async (c) => {
 })
 
 admin.put('/settings', async (c) => {
-  const body = await c.req.json<{ presets?: Partial<Presets>; tina?: Partial<TinaProfile> }>().catch(() => null)
+  const body = await c.req.json<{ presets?: Partial<Presets>; tina?: Partial<TinaProfile>; messages?: unknown }>().catch(() => null)
   if (!body || typeof body !== 'object') return c.json({ error: '请求格式错误' }, 400)
   const current = await getSettings(c.env)
-  const next: Settings = { presets: { ...current.presets }, tina: { ...current.tina } }
+  const next: Settings = {
+    presets: { ...current.presets },
+    tina: { ...current.tina },
+    messages: current.messages.map((m) => ({ ...m })),
+  }
+
+  if (body.messages !== undefined) {
+    const msgs = cleanMessages(body.messages)
+    if (!msgs) return c.json({ error: '消息格式错误' }, 400)
+    next.messages = msgs
+  }
 
   if (body.presets && typeof body.presets === 'object') {
     for (const key of ['categories', 'seasons', 'sizes'] as const) {
@@ -522,6 +557,9 @@ admin.put('/settings', async (c) => {
     c.env.DB.prepare(
       'INSERT INTO settings (key, value, updated_at) VALUES (?, ?, ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value, updated_at = excluded.updated_at',
     ).bind('tina', JSON.stringify(next.tina), now),
+    c.env.DB.prepare(
+      'INSERT INTO settings (key, value, updated_at) VALUES (?, ?, ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value, updated_at = excluded.updated_at',
+    ).bind('messages', JSON.stringify(next.messages), now),
   ])
   return c.json({ settings: next })
 })
