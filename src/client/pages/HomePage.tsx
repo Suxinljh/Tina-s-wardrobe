@@ -80,7 +80,7 @@ function GarmentCard({
             alt=""
             aria-hidden="true"
             draggable={false}
-            className="pointer-events-none absolute inset-0 m-auto h-auto w-[88%] select-none object-contain"
+            className="pointer-events-none absolute inset-0 m-auto h-auto w-[44%] select-none object-contain"
           />
         </>
       )}

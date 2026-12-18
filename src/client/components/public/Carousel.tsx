@@ -122,7 +122,7 @@ export function Carousel({
               alt=""
               aria-hidden="true"
               draggable={false}
-              className="pointer-events-none absolute inset-0 m-auto h-auto w-[78%] select-none object-contain"
+              className="pointer-events-none absolute inset-0 m-auto h-auto w-[39%] select-none object-contain"
             />
           </>
         )}
