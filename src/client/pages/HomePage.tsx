@@ -312,7 +312,7 @@ export default function HomePage() {
               </div>
 
               {isDesktop && selected && (
-                <aside className="sticky top-6 max-h-[calc(100vh-3rem)] w-[390px] shrink-0 overflow-y-auto rounded-3xl bg-white p-4 xl:w-[410px]">
+                <aside className="sticky top-6 max-h-[calc(100vh-3rem)] w-[390px] shrink-0 overflow-y-auto rounded-3xl bg-white p-2 xl:w-[410px]">
                   <GarmentDetail garment={selected} settings={site.settings} onClose={() => setSelectedId(null)} />
                 </aside>
               )}
@@ -329,7 +329,7 @@ export default function HomePage() {
             onClick={() => setSelectedId(null)}
             className="animate-fade-in absolute inset-0 bg-zinc-900/20"
           />
-          <div className="animate-sheet-up relative max-h-[90vh] w-full overflow-y-auto rounded-t-3xl bg-white p-4 pb-8">
+          <div className="animate-sheet-up relative max-h-[90vh] w-full overflow-y-auto rounded-t-3xl bg-white p-2 pb-8">
             <div className="mx-auto mb-3 h-1 w-10 rounded-full bg-pink-200" />
             <GarmentDetail garment={selected} settings={site.settings} onClose={() => setSelectedId(null)} />
           </div>

@@ -90,18 +90,20 @@ export function Carousel({ images, alt }: { images: ImageRef[]; alt: string }) {
           }
         }}
       >
-        {images.map((img, i) => (
-          <img
-            key={img.id}
-            src={mediaUrl(img.id)}
-            alt={`${alt} 第 ${i + 1} 张`}
-            draggable={false}
-            className={clsx(
-              'pointer-events-none absolute inset-0 h-full w-full object-cover transition-opacity duration-500',
-              i === index ? 'opacity-100' : 'opacity-0',
-            )}
-          />
-        ))}
+        <div
+          className="flex h-full w-full transition-transform duration-300 ease-out"
+          style={{ transform: `translateX(-${index * 100}%)` }}
+        >
+          {images.map((img, i) => (
+            <img
+              key={img.id}
+              src={mediaUrl(img.id)}
+              alt={`${alt} 第 ${i + 1} 张`}
+              draggable={false}
+              className="pointer-events-none h-full w-full shrink-0 object-cover"
+            />
+          ))}
+        </div>
 
         {count > 1 && (
           <>
@@ -135,7 +137,7 @@ export function Carousel({ images, alt }: { images: ImageRef[]; alt: string }) {
       </div>
 
       {count > 1 && (
-        <div className="no-scrollbar mt-3 flex gap-2 overflow-x-auto pb-1">
+        <div className="no-scrollbar mt-2 flex gap-2 overflow-x-auto p-1.5">
           {images.map((img, i) => (
             <button
               key={img.id}

@@ -1,8 +1,73 @@
+import { useLayoutEffect, useRef, useState } from 'react'
 import { X } from 'lucide-react'
 import type { Garment, Settings, TinaProfile } from '../../../shared/types'
 import { statusLabel } from '../../../shared/types'
 import { formatPrice } from '../../lib/format'
 import { Carousel } from './Carousel'
+
+function Description({ text }: { text: string }) {
+  const [expanded, setExpanded] = useState(false)
+  const [canExpand, setCanExpand] = useState(false)
+  const [clamped, setClamped] = useState(text)
+  const measureRef = useRef<HTMLDivElement>(null)
+
+  useLayoutEffect(() => {
+    const measure = measureRef.current
+    const parent = measure?.parentElement
+    if (!measure || !parent) return
+
+    const compute = () => {
+      const width = parent.clientWidth
+      if (width <= 0) return
+      measure.style.width = `${width}px`
+      const lh = parseFloat(window.getComputedStyle(measure).lineHeight) || 24
+      const maxH = lh * 2 + 1
+      // 末尾预留「… 展开」的宽度，保证按钮跟在第二行文字后面而不是被挤到第三行
+      const suffix = '… 展开'
+      measure.textContent = text
+      if (measure.scrollHeight <= maxH) {
+        setCanExpand(false)
+        setClamped(text)
+        return
+      }
+      let lo = 0
+      let hi = text.length
+      while (lo < hi) {
+        const mid = Math.ceil((lo + hi) / 2)
+        measure.textContent = text.slice(0, mid).trimEnd() + suffix
+        if (measure.scrollHeight <= maxH) lo = mid
+        else hi = mid - 1
+      }
+      setCanExpand(true)
+      setClamped(text.slice(0, lo).trimEnd() + '…')
+    }
+
+    compute()
+    const ro = new ResizeObserver(compute)
+    ro.observe(parent)
+    return () => ro.disconnect()
+  }, [text])
+
+  return (
+    <div className="relative mt-4 text-[15px] leading-relaxed text-zinc-600">
+      <span className="whitespace-pre-wrap break-words">{expanded || !canExpand ? text : clamped}</span>
+      {canExpand && (
+        <button
+          type="button"
+          onClick={() => setExpanded((v) => !v)}
+          className="ml-1 inline text-pink-500 hover:text-pink-600"
+        >
+          {expanded ? '收起' : '展开'}
+        </button>
+      )}
+      <div
+        ref={measureRef}
+        aria-hidden="true"
+        className="pointer-events-none invisible absolute left-0 top-0 whitespace-pre-wrap break-words"
+      />
+    </div>
+  )
+}
 
 function TinaCard({ tina }: { tina: TinaProfile }) {
   const hasInfo = !!(tina.avatarUrl || tina.heightCm != null || tina.weightKg != null || tina.note)
@@ -93,9 +158,7 @@ export function GarmentDetail({
           </div>
         )}
 
-        {garment.description && (
-          <p className="mt-4 whitespace-pre-wrap text-[15px] leading-relaxed text-zinc-600">{garment.description}</p>
-        )}
+        {garment.description && <Description text={garment.description} />}
 
         <TinaCard tina={settings.tina} />
       </div>
