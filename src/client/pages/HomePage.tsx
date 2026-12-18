@@ -216,33 +216,12 @@ export default function HomePage() {
   return (
     <div className="min-h-screen bg-pink-50">
       <div className="mx-auto max-w-[1600px] px-4 pb-24 pt-8 md:px-8 md:pt-12">
-        <header className="flex items-end justify-between gap-4">
-          <div>
-            <h1 className="font-sans text-3xl tracking-wide text-zinc-900 md:text-[40px]">
-              Tina's <span className="text-pink-400">衣橱</span>
-            </h1>
-          </div>
-          {site && <p className="pb-1 text-sm text-zinc-400">共 {site.garments.length} 件</p>}
-        </header>
-
-        {loadError && (
-          <div className="mt-10 rounded-3xl bg-white p-8 text-center">
-            <p className="text-sm text-zinc-500">{loadError}</p>
-            <button
-              type="button"
-              onClick={() => void loadSite()}
-              className="mt-4 rounded-full bg-pink-400 px-5 py-2 text-sm text-white hover:bg-pink-500"
-            >
-              重新加载
-            </button>
-          </div>
-        )}
-
-        {!loadError && !site && <HomeSkeleton />}
-
-        {!loadError && site && (
-          <>
-            <div className="mt-6 flex flex-wrap items-center gap-2 md:mt-8 md:gap-3">
+        <header className="flex flex-wrap items-center gap-x-2 gap-y-3 md:gap-x-3">
+          <h1 className="mr-1 font-sans text-3xl tracking-wide text-zinc-900 md:mr-2 md:text-[40px]">
+            Tina's <span className="text-pink-400">衣橱</span>
+          </h1>
+          {site && (
+            <>
               <FilterSelect
                 ariaLabel="分类"
                 allLabel="全部分类"
@@ -267,24 +246,46 @@ export default function HomePage() {
                   清空筛选
                 </button>
               )}
-              <div className="relative ml-auto shrink-0">
-                <select
-                  value={sort}
-                  onChange={(e) => setSort(e.target.value as SortKey)}
-                  aria-label="排序方式"
-                  className="appearance-none rounded-full bg-white py-2 pl-4 pr-9 text-sm text-zinc-700 outline-none focus-visible:ring-2 focus-visible:ring-pink-300"
-                >
-                  {SORT_OPTIONS.map((o) => (
-                    <option key={o.value} value={o.value}>
-                      {o.label}
-                    </option>
-                  ))}
-                </select>
-                <ChevronDown className="pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-zinc-400" />
+              <div className="ml-auto flex items-center gap-3 md:gap-4">
+                <p className="text-sm text-zinc-400">共 {list.length} 件</p>
+                <div className="relative shrink-0">
+                  <select
+                    value={sort}
+                    onChange={(e) => setSort(e.target.value as SortKey)}
+                    aria-label="排序方式"
+                    className="appearance-none rounded-full bg-white py-2 pl-4 pr-9 text-sm text-zinc-700 outline-none focus-visible:ring-2 focus-visible:ring-pink-300"
+                  >
+                    {SORT_OPTIONS.map((o) => (
+                      <option key={o.value} value={o.value}>
+                        {o.label}
+                      </option>
+                    ))}
+                  </select>
+                  <ChevronDown className="pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-zinc-400" />
+                </div>
               </div>
-            </div>
+            </>
+          )}
+        </header>
 
-            <div className="mt-5 flex items-start gap-6 md:mt-6">
+        {loadError && (
+          <div className="mt-10 rounded-3xl bg-white p-8 text-center">
+            <p className="text-sm text-zinc-500">{loadError}</p>
+            <button
+              type="button"
+              onClick={() => void loadSite()}
+              className="mt-4 rounded-full bg-pink-400 px-5 py-2 text-sm text-white hover:bg-pink-500"
+            >
+              重新加载
+            </button>
+          </div>
+        )}
+
+        {!loadError && !site && <HomeSkeleton />}
+
+        {!loadError && site && (
+          <>
+            <div className="mt-6 flex items-start gap-6 md:mt-8">
               <div className="min-w-0 flex-1">
                 {list.length === 0 ? (
                   <div className="flex flex-col items-center justify-center rounded-3xl bg-white/70 py-24 text-center">
