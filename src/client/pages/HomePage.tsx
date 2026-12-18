@@ -122,7 +122,7 @@ export default function HomePage() {
   const [siteKey, setSiteKey] = useState<string | null>(null)
   const [site, setSite] = useState<PublicSite | null>(null)
   const [loadError, setLoadError] = useState('')
-  const [selCats, setSelCats] = useState<string[]>([])
+  const [selCat, setSelCat] = useState('')
   const [selSeasons, setSelSeasons] = useState<string[]>([])
   const [sort, setSort] = useState<SortKey>('newest')
   const [selectedId, setSelectedId] = useState<number | null>(null)
@@ -166,13 +166,13 @@ export default function HomePage() {
 
   const list = useMemo(() => {
     let arr = site?.garments ?? []
-    if (selCats.length > 0) arr = arr.filter((g) => g.categories.some((c) => selCats.includes(c)))
+    if (selCat) arr = arr.filter((g) => g.categories.includes(selCat))
     if (selSeasons.length > 0) arr = arr.filter((g) => g.seasons.some((s) => selSeasons.includes(s)))
     const sorted = [...arr]
     if (sort === 'price_asc') sorted.sort((a, b) => (a.price ?? Number.POSITIVE_INFINITY) - (b.price ?? Number.POSITIVE_INFINITY))
     if (sort === 'price_desc') sorted.sort((a, b) => (b.price ?? Number.NEGATIVE_INFINITY) - (a.price ?? Number.NEGATIVE_INFINITY))
     return sorted
-  }, [site, selCats, selSeasons, sort])
+  }, [site, selCat, selSeasons, sort])
 
   // 当前查看的衣服被筛掉时收起面板
   useEffect(() => {
@@ -196,9 +196,9 @@ export default function HomePage() {
   const toggle = (arr: string[], set: (v: string[]) => void, value: string) => {
     set(arr.includes(value) ? arr.filter((x) => x !== value) : [...arr, value])
   }
-  const hasFilter = selCats.length > 0 || selSeasons.length > 0
+  const hasFilter = selCat !== '' || selSeasons.length > 0
   const clearFilters = () => {
-    setSelCats([])
+    setSelCat('')
     setSelSeasons([])
   }
 
@@ -249,12 +249,27 @@ export default function HomePage() {
           <>
             <div className="mt-6 flex flex-col gap-3 md:mt-8 md:flex-row md:items-start md:justify-between md:gap-6">
               <div className="flex flex-1 flex-col gap-2.5">
-                <ChipGroup
-                  label="分类"
-                  options={categories}
-                  selected={selCats}
-                  onToggle={(opt) => toggle(selCats, setSelCats, opt)}
-                />
+                {categories.length > 0 && (
+                  <div className="flex items-center gap-1.5">
+                    <span className="mr-1 text-xs text-zinc-400">分类</span>
+                    <div className="relative">
+                      <select
+                        value={selCat}
+                        onChange={(e) => setSelCat(e.target.value)}
+                        aria-label="分类"
+                        className="appearance-none rounded-full bg-white py-1.5 pl-3.5 pr-8 text-sm text-zinc-600 outline-none transition focus-visible:ring-2 focus-visible:ring-pink-300"
+                      >
+                        <option value="">全部</option>
+                        {categories.map((opt) => (
+                          <option key={opt} value={opt}>
+                            {opt}
+                          </option>
+                        ))}
+                      </select>
+                      <ChevronDown className="pointer-events-none absolute right-2.5 top-1/2 h-4 w-4 -translate-y-1/2 text-zinc-400" />
+                    </div>
+                  </div>
+                )}
                 <ChipGroup
                   label="季节"
                   options={seasons}
