@@ -392,7 +392,7 @@ export default function HomePage() {
               frameCount={TINA_360_FRAME_COUNT}
               initialFrame={0}
               dragPixelsPerFrame={6}
-              autoRotate={false}
+              autoRotate
               alt="Tina Q 版人物"
             />
           </div>
